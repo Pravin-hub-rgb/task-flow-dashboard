@@ -17,3 +17,12 @@
 - What broke: React said "Invalid hook call", and the error pointed at hooks.ts line 6.
 - What fixed it: removed the round brackets after useDispatch and put the type on the name instead: export const useAppDispatch: () => AppDispatch = useDispatch.
 - What I learned: round brackets call a function. A hook called at the top of a file, outside a component, breaks React's rules. The error message named the exact file and line, so read it first.
+
+
+---
+
+## 2026-11-30 | TD-2 | dispatch(action creator) type error in HomePage.tsx
+- What I was doing: wiring up the Logout button in HomePage.tsx to dispatch the auth/logout action.
+- What broke: TypeScript said "No overload matches this call" — Argument of type 'ActionCreatorWithoutPayload<"auth/logout">' is not assignable to parameter of type 'UnknownAction'. Index signature for type 'string' is missing.
+- What fixed it: changed `dispatch(logout)` to `dispatch(logout())` — `logout` is an action creator (a function), so it must be called to produce the action object `{ type: "auth/logout" }` before passing it to dispatch.
+- What I learned: `dispatch()` expects an action object, not the action creator function. Always call the creator: `dispatch(logout())`, matching the LoginPage convention `dispatch(login(values))`.

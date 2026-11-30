@@ -1,5 +1,6 @@
-import { configureStore } from "@reduxjs/toolkit";
-import userReducer from "../features/users/usersSlice";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import usersReducer from "../features/users/usersSlice";
+import authReducer from "../features/auth/authSlice";
 import {
   FLUSH,
   REHYDRATE,
@@ -18,12 +19,18 @@ const persistConfig = {
   storage,
 };
 
-const persistedReducer = persistReducer(persistConfig, userReducer) as unknown as typeof userReducer;
+const rootReducer = combineReducers({
+  users: usersReducer,
+  auth: authReducer,
+});
+
+const persistedReducer = persistReducer(
+  persistConfig,
+  rootReducer,
+);
 
 export const store = configureStore({
-  reducer: {
-    users: persistedReducer,
-  },
+  reducer: persistedReducer,
   middleware: (getDefault) =>
     getDefault({
       serializableCheck: {

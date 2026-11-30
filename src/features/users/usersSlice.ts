@@ -10,7 +10,7 @@ export const initialState = usersAdapter.setAll(
   seedUsers,
 );
 
-const userSlice = createSlice({
+const usersSlice = createSlice({
   name: "users",
   initialState,
   reducers: {
@@ -20,6 +20,6 @@ const userSlice = createSlice({
   },
 });
 
-export default userSlice.reducer;
+export default usersSlice.reducer;
 export const {selectAll: selectAllUsers, selectById: selectUserById} = usersAdapter.getSelectors((state:RootState) => state.users);
-export const { addUser } = userSlice.actions;
+export const { addUser } = usersSlice.actions;
