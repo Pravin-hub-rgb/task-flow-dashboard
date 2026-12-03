@@ -42,3 +42,16 @@
 - What broke: tsc said "Object literal may only specify known properties, and 'auth' does not exist in type..." — RootState includes redux-persist's PersistPartial, which does not match what configureStore expects for a non-persisted test store.
 - What fixed it: dropped preloadedState entirely. The test store is plain configureStore(users, auth); the users reducer already seeds u1/u2, and I dispatch `setCurrentUser(id)` to log the test user in.
 - What I learned: a test store is not the app store — do not force app types (RootState, persist) onto it. Dispatch real actions to set up state instead of hand-writing preloadedState.
+---
+
+## 2026-12-03 | TD-5 | Refresh on a deep link gave 404 after first Vercel deploy
+- What I was doing: doing the first Vercel deploy of the app (TD-5 walking skeleton).
+- What broke: logging in worked, but refreshing the page on /dashboard (or any deep link) returned Vercel's 404 page, because the host looked for a real file at that path and Vite apps are single-page.
+- What fixed it: added vercel.json with a rewrite rule sending every path to /index.html: {"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}, then redeployed and re-tested the refresh.
+- What I learned: single-page apps always need a catch-all rewrite (SPA fallback) on static hosts. The ticket's "watch out" was right — always test refresh on a deep link after deploying, not just the home page.
+
+## 2026-12-03 | TD-5 | Logout test showed empty DOM because /login was inside ProtectedRoute
+- What I was doing: writing the AppShell test — click Logout and expect the Login page to appear.
+- What broke: the store cleared fine (currentUserId was null) but the DOM rendered as an empty div, and findByText("Login Page") timed out.
+- What fixed it: in the test I had nested path="/login" INSIDE the ProtectedRoute layout, so once logged out the guard returned Navigate to /login forever and its child (the login route) never rendered through Outlet. Moved the /login route OUTSIDE ProtectedRoute, matching App.tsx.
+- What I learned: public routes must live outside the auth guard, in tests the same as in the app. If a redirect target is a child of the guard that redirects to it, you get a dead loop and a blank screen.

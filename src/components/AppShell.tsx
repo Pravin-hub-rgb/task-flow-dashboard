@@ -25,7 +25,7 @@ export default function AppShell() {
           >
             Task Flow
           </NavLink>
-          <nav className="hidden md:flex">
+          <nav aria-label="Main" className="hidden md:flex">
             {isAdmin && (
               <NavLink
                 to="/dashboard"
@@ -106,7 +106,7 @@ export default function AppShell() {
         </div>
       </header>
       {menuOpen && (
-        <nav className="flex flex-col w-48 ml-auto m-1 md:hidden border rounded-md p-2 bg-slate-50 gap-1">
+        <nav aria-label="Mobile" className="flex flex-col w-48 ml-auto m-1 md:hidden border rounded-md p-2 bg-slate-50 gap-1">
           {isAdmin && (
             <NavLink
               to="/dashboard"
