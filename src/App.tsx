@@ -1,12 +1,33 @@
 import { Routes, Route } from "react-router-dom";
-import LoginPage from "./features/auth/LoginPage.tsx";
-import HomePage from "./components/HomePage.tsx";
+import { lazy, Suspense } from "react";
+import ProtectedRoute from "./features/auth/ProtectedRoute.tsx";
+import RoleRoute from "./features/auth/RoleRoute.tsx";
+import RoleRedirect from "./features/auth/RoleRedirect.tsx";
+import Spinner from "./components/Spinner.tsx";
+
+const LoginPage = lazy(() => import("./features/auth/LoginPage.tsx"));
+const NotFound = lazy(() => import("./components/NotFound.tsx"));
+const DashboardPage = lazy(
+  () => import("./features/dashboard/DashboardPage.tsx"),
+);
+const MyBoard = lazy(() => import("./features/tasks/MyBoard.tsx"));
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-    </Routes>
+    <Suspense fallback={<Spinner />}>
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<RoleRedirect />} />
+          <Route element={<RoleRoute requiredRole="admin" />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route element={<RoleRoute requiredRole="employee" />}>
+            <Route path="/my-board" element={<MyBoard />} />
+          </Route>
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }

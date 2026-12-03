@@ -1,10 +1,13 @@
 import { it, expect, describe } from "vitest";
-import { initialState, selectUserById } from "./usersSlice";
+import { initialState as userInitialState, selectUserById } from "./usersSlice";
+import { initialState as authInitialState } from "../auth/authSlice";
 import type { RootState } from "../../app/store";
 
-const state: RootState = {
-  users: initialState,
-};
+const state = {
+  users: userInitialState,
+  auth: authInitialState,
+  _persist: { version: -1, rehydrated: true },
+} as unknown as RootState;
 
 describe("selectUserById", () => {
   it("returns the user for a known id", () => {

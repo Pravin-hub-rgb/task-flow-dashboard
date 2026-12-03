@@ -1,7 +1,7 @@
-import { useAppDispatch, useAppSelector } from "../app/hooks";
-import { logout, selectCurrentUser } from "../features/auth/authSlice";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { logout, selectCurrentUser } from "../auth/authSlice";
 
-export default function HomePage() {
+export default function MyBoard() {
   const user = useAppSelector(selectCurrentUser);
   const dispatch = useAppDispatch();
   return (

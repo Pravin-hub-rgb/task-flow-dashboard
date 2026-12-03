@@ -6,7 +6,7 @@ interface AuthState {
   currentUserId: string | null;
 }
 
-const initialState: AuthState = { currentUserId: null };
+export const initialState: AuthState = { currentUserId: null };
 
 export const authSlice = createSlice({
   name: "auth",

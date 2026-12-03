@@ -26,3 +26,19 @@
 - What broke: TypeScript said "No overload matches this call" — Argument of type 'ActionCreatorWithoutPayload<"auth/logout">' is not assignable to parameter of type 'UnknownAction'. Index signature for type 'string' is missing.
 - What fixed it: changed `dispatch(logout)` to `dispatch(logout())` — `logout` is an action creator (a function), so it must be called to produce the action object `{ type: "auth/logout" }` before passing it to dispatch.
 - What I learned: `dispatch()` expects an action object, not the action creator function. Always call the creator: `dispatch(logout())`, matching the LoginPage convention `dispatch(login(values))`.
+
+---
+
+## 2026-12-03 | TD-4 | Invalid Chai property: toBeInTheDocument
+- What I was doing: writing route guard tests (routeGuards.test.tsx) for ProtectedRoute, RoleRoute and RoleRedirect.
+- What broke: every test failed with "Error: Invalid Chai property: toBeInTheDocument" — the matcher from @testing-library/jest-dom was not registered, so Vitest's built-in chai did not know it.
+- What fixed it: created src/test/setup.ts with `import "@testing-library/jest-dom/vitest"` and added `setupFiles: "./src/test/setup.ts"` to the test section of vite.config.ts.
+- What I learned: installing @testing-library/jest-dom is not enough — it must be loaded through a setup file, or its matchers never reach the tests. The error named the exact missing matcher, which points straight at the setup problem.
+
+---
+
+## 2026-12-03 | TD-4 | TS2353 on preloadedState in route guard tests
+- What I was doing: building a fake store for the route guard tests with `preloadedState` typed as RootState.
+- What broke: tsc said "Object literal may only specify known properties, and 'auth' does not exist in type..." — RootState includes redux-persist's PersistPartial, which does not match what configureStore expects for a non-persisted test store.
+- What fixed it: dropped preloadedState entirely. The test store is plain configureStore(users, auth); the users reducer already seeds u1/u2, and I dispatch `setCurrentUser(id)` to log the test user in.
+- What I learned: a test store is not the app store — do not force app types (RootState, persist) onto it. Dispatch real actions to set up state instead of hand-writing preloadedState.
