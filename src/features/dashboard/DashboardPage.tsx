@@ -1,13 +1,9 @@
-import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { logout, selectCurrentUser } from "../auth/authSlice";
-
 export default function DashboardPage() {
-  const user = useAppSelector(selectCurrentUser);
-  const dispatch = useAppDispatch();
   return (
     <div>
-      Hello, {user?.name} ({user?.role})
-      <button onClick={() => dispatch(logout())}>Logout</button>
+      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
+
+      <p>Welcome, This is the dashboard.</p>
     </div>
   );
 }

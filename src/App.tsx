@@ -4,6 +4,8 @@ import ProtectedRoute from "./features/auth/ProtectedRoute.tsx";
 import RoleRoute from "./features/auth/RoleRoute.tsx";
 import RoleRedirect from "./features/auth/RoleRedirect.tsx";
 import Spinner from "./components/Spinner.tsx";
+import AppShell from "./components/AppShell.tsx";
+import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 
 const LoginPage = lazy(() => import("./features/auth/LoginPage.tsx"));
 const NotFound = lazy(() => import("./components/NotFound.tsx"));
@@ -15,19 +17,23 @@ const MyBoard = lazy(() => import("./features/tasks/MyBoard.tsx"));
 export default function App() {
   return (
     <Suspense fallback={<Spinner />}>
-      <Routes>
-        <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<RoleRedirect />} />
-          <Route element={<RoleRoute requiredRole="admin" />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+      <ErrorBoundary>
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<RoleRedirect />} />
+              <Route element={<RoleRoute requiredRole="admin" />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+              </Route>
+              <Route element={<RoleRoute requiredRole="employee" />}>
+                <Route path="/my-board" element={<MyBoard />} />
+              </Route>
+            </Route>
           </Route>
-          <Route element={<RoleRoute requiredRole="employee" />}>
-            <Route path="/my-board" element={<MyBoard />} />
-          </Route>
-        </Route>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </ErrorBoundary>
     </Suspense>
   );
 }
