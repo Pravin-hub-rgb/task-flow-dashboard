@@ -12,22 +12,21 @@ import {
   persistStore,
 } from "redux-persist";
 import storage from "redux-persist/es/storage";
+import { projectsReducer } from "../features/projects/projectsSlice";
 
 const persistConfig = {
   key: "root",
-  version: 1,
+  version: 3,
   storage,
 };
 
 const rootReducer = combineReducers({
   users: usersReducer,
   auth: authReducer,
+  projects: projectsReducer,
 });
 
-const persistedReducer = persistReducer(
-  persistConfig,
-  rootReducer,
-);
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
   reducer: persistedReducer,

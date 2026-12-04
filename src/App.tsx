@@ -6,6 +6,8 @@ import RoleRedirect from "./features/auth/RoleRedirect.tsx";
 import Spinner from "./components/Spinner.tsx";
 import AppShell from "./components/AppShell.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
+import ProjectPage from "./features/projects/ProjectsPage.tsx";
+import ProjectDetail from "./features/projects/ProjectDetail.tsx";
 
 const LoginPage = lazy(() => import("./features/auth/LoginPage.tsx"));
 const NotFound = lazy(() => import("./components/NotFound.tsx"));
@@ -24,6 +26,8 @@ export default function App() {
               <Route path="/" element={<RoleRedirect />} />
               <Route element={<RoleRoute requiredRole="admin" />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/projects" element={<ProjectPage />} />
+                <Route path="/projects/:id" element={<ProjectDetail />} />
               </Route>
               <Route element={<RoleRoute requiredRole="employee" />}>
                 <Route path="/my-board" element={<MyBoard />} />
