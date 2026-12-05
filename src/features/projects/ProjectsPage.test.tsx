@@ -6,6 +6,7 @@ import { Provider } from "react-redux";
 import authReducer from "../auth/authSlice";
 import usersReducer from "../users/usersSlice";
 import { projectsReducer } from "./projectsSlice";
+import { tasksReducer } from "../tasks/tasksSlice";
 import ProtectedRoute from "../auth/ProtectedRoute";
 import RoleRoute from "../auth/RoleRoute";
 import ProjectsPage from "./ProjectsPage";
@@ -21,6 +22,7 @@ function createTestStore(userId: string, emptyProjects: boolean) {
       auth: authReducer,
       users: usersReducer,
       projects: projectsReducer,
+      tasks: tasksReducer,
     },
     preloadedState: {
       auth: { currentUserId: userId },

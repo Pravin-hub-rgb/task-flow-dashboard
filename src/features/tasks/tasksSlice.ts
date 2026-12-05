@@ -1,0 +1,64 @@
+import {
+  createEntityAdapter,
+  createSelector,
+  createSlice,
+} from "@reduxjs/toolkit";
+import type { Task } from "./types";
+import { seedTasks } from "./seedTasks";
+import type { RootState } from "../../app/store";
+
+const taskAdapter = createEntityAdapter<Task>();
+
+const initialState = taskAdapter.setAll(
+  taskAdapter.getInitialState(),
+  seedTasks,
+);
+
+const tasksSlice = createSlice({
+  name: "tasks",
+  initialState,
+  reducers: {},
+});
+
+export const tasksReducer = tasksSlice.reducer;
+
+export const { selectAll: selectAllTasks } = taskAdapter.getSelectors(
+  (state: RootState) => state.tasks,
+);
+
+export const selectTaskByProject = createSelector(
+  [selectAllTasks, (_state: RootState, projectId: string) => projectId],
+  (tasks, projectId) => {
+    return tasks.filter((task) => task.projectId === projectId);
+  },
+);
+
+export const selectProjectProgress = createSelector(
+  [selectAllTasks, (_state: RootState, projectId: string) => projectId],
+  (tasks, projectId) => {
+    const projectTasks = tasks.filter((task) => task.projectId === projectId);
+    const doneTasks = projectTasks.filter((task) => task.status === "done");
+    if (projectTasks.length === 0) return { done: 0, total: 0 };
+    return { done: doneTasks.length, total: projectTasks.length };
+  },
+);
+
+export const selectTasksOverdue = createSelector(
+  [selectAllTasks],
+  (tasks) => {
+    const overdueTasks = tasks.filter(
+      (t) =>
+        t.status !== "done" &&
+        t.dueDate &&
+        new Date(t.dueDate).getTime() < Date.now(),
+    );
+    const overdueTasksObj = overdueTasks.reduce<Record<string, Task>>(
+      (acc, t) => {
+        acc[t.id] = t;
+        return acc;
+      },
+      {},
+    );
+    return overdueTasksObj;
+  },
+);

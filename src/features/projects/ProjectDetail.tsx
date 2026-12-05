@@ -6,6 +6,12 @@ import { getDeadlineStyle } from "../../utility/dateUtilities";
 import { useProjectModal } from "../../hooks/useProjectModal";
 import Modal from "../../components/Modal";
 import ProjectForm from "./ProjectForm";
+import {
+  selectProjectProgress,
+  selectTaskByProject,
+  selectTasksOverdue,
+} from "../tasks/tasksSlice";
+import type { Task } from "../tasks/types";
 
 export default function ProjectDetail() {
   const navigate = useNavigate();
@@ -13,6 +19,11 @@ export default function ProjectDetail() {
   const { isOpenModal, openModal, closeModal, mode } = useProjectModal();
   const { id } = useParams<{ id: string }>();
   const project = useAppSelector((state) => selectProjectById(state, id || ""));
+  const overDueTasks = useAppSelector(selectTasksOverdue)
+  const {done: doneProjects, total: totalProjects} = useAppSelector((state) =>
+    selectProjectProgress(state, id || ""),
+  );
+  const tasks = useAppSelector((state) => selectTaskByProject(state, id || ""));
   if (!project) {
     return <EmptyState message="Project not found" />;
   }
@@ -24,10 +35,29 @@ export default function ProjectDetail() {
     description: project?.description || "",
     deadline: project?.deadline || "",
   };
+
+  const grouped = tasks.reduce(
+    (acc, t) => {
+      (acc[t.status] ??= []).push(t);
+      return acc;
+    },
+    {} as Record<Task["status"], Task[]>,
+  );
+
+  const allStatus: { key: Task["status"]; label: string }[] = [
+    { key: "todo", label: "Todo" },
+    { key: "in_progress", label: "In Progress" },
+    { key: "in_review", label: "In Review" },
+    { key: "done", label: "Done" },
+  ];
+
   return (
     <>
       {isOpenModal && (
-        <Modal handleModal={onClose} title={`${mode === "form" ? "Edit Form" : "Delete Project"}`}>
+        <Modal
+          handleModal={onClose}
+          title={`${mode === "form" ? "Edit Form" : "Delete Project"}`}
+        >
           {mode === "form" ? (
             <ProjectForm
               onClose={onClose}
@@ -39,27 +69,29 @@ export default function ProjectDetail() {
           )}
           {mode === "confirmation" ? (
             <div>
-              <p>This will delete the project and all its tasks. Are you sure?</p>
-             <div className="flex justify-between mt-4">
-               <button
-                onClick={() => {
-                  closeModal();
-                }}
-                className="border px-4 rounded"
-              >
-                No
-              </button>
-               <button
-                onClick={() => {
-                  dispatch(deleteProject(project.id));
-                  closeModal();
-                  navigate("/projects");
-                }}
-                className="text-red-500 border px-4 rounded"
-              >
-                Yes
-              </button>
-             </div>
+              <p>
+                This will delete the project and all its tasks. Are you sure?
+              </p>
+              <div className="flex justify-between mt-4">
+                <button
+                  onClick={() => {
+                    closeModal();
+                  }}
+                  className="border px-4 rounded"
+                >
+                  No
+                </button>
+                <button
+                  onClick={() => {
+                    dispatch(deleteProject(project.id));
+                    closeModal();
+                    navigate("/projects");
+                  }}
+                  className="text-red-500 border px-4 rounded"
+                >
+                  Yes
+                </button>
+              </div>
             </div>
           ) : (
             ""
@@ -85,10 +117,94 @@ export default function ProjectDetail() {
           </div>
         </div>
         <p className="text-gray-600 mb-4">{project.description}</p>
+        <div className="mb-4 h-2 w-full rounded-full bg-slate-200">
+          <div
+            className="h-2 rounded-full bg-blue-600"
+            style={{
+              width: `${
+                totalProjects === 0
+                  ? 0
+                  : Math.round((doneProjects / totalProjects) * 100)
+              }%`,
+            }}
+          />
+        </div>
+        <p className="text-sm text-slate-600 mb-4">
+          Progress:{" "}
+          {totalProjects === 0
+            ? 0
+            : Math.round((doneProjects / totalProjects) * 100)}
+          % ({doneProjects} of {totalProjects} done)
+        </p>
         <div className="border-t pt-4">
           <span className={`text-sm ${getDeadlineStyle(project.deadline)}`}>
             Deadline: {project.deadline}
           </span>
+        </div>
+        <div className="border-t mt-4 pt-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {allStatus.map(({ key, label }) => {
+              const list = grouped[key] ?? [];
+              return (
+                <div key={key} className="rounded-lg border bg-slate-50 p-3">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="font-semibold text-slate-800">{label}</h2>
+                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
+                      {list.length}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {list.length === 0 ? (
+                      <p className="text-sm text-slate-400">No tasks</p>
+                    ) : (
+                      list.map((t) => {
+                        const isOverdue = Boolean(overDueTasks[t.id]);
+                        return (
+                          <div
+                            key={t.id}
+                            className={`rounded-md border bg-white p-3 shadow-sm ${
+                              isOverdue
+                                ? "border-red-300 ring-1 ring-red-200"
+                                : "border-slate-200"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="font-medium text-slate-900">
+                                {t.title}
+                              </h3>
+                              {isOverdue && (
+                                <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                  Overdue
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-2 flex items-center justify-between gap-2">
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                                  t.priority === "high"
+                                    ? "bg-red-100 text-red-700"
+                                    : t.priority === "medium"
+                                      ? "bg-amber-100 text-amber-700"
+                                      : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {t.priority}
+                              </span>
+                              <span
+                                className={`text-xs ${getDeadlineStyle(t.dueDate)}`}
+                              >
+                                {t.dueDate}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </main>
     </>

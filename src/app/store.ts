@@ -13,6 +13,7 @@ import {
 } from "redux-persist";
 import storage from "redux-persist/es/storage";
 import { projectsReducer } from "../features/projects/projectsSlice";
+import { tasksReducer } from "../features/tasks/tasksSlice";
 
 const persistConfig = {
   key: "root",
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   users: usersReducer,
   auth: authReducer,
   projects: projectsReducer,
+  tasks: tasksReducer
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
