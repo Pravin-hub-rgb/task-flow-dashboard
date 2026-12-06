@@ -1,9 +1,11 @@
-import { useForm } from "react-hook-form";
+import { useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectAllUsers } from "../users/usersSlice";
 import { createTask } from "./createTaskThunk";
+import type { Priority, Task } from "./types";
+import { editTaskThunk } from "./editTaskThunk";
 
 const TasksFormFields = z.object({
   title: z.string().min(1, "Task name is required"),
@@ -20,9 +22,20 @@ type TasksFormValues = z.infer<typeof TasksFormFields>;
 export default function TasksForm({
   projectId,
   onClose,
+  defaultValue,
+  task,
 }: {
   projectId: string;
   onClose: () => void;
+  defaultValue: {
+    title: string;
+    description: string;
+    projectId: string;
+    assigneeId: string;
+    priority: Priority | "";
+    dueDate: string;
+  };
+  task: Task | undefined;
 }) {
   const dispatch = useAppDispatch();
   const users = useAppSelector(selectAllUsers);
@@ -31,9 +44,10 @@ export default function TasksForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset
+    reset,
   } = useForm<TasksFormValues>({
     resolver: zodResolver(TasksFormFields),
+    defaultValues: defaultValue as DefaultValues<TasksFormValues>,
   });
 
   const onSubmit = (data: TasksFormValues) => {
@@ -41,7 +55,9 @@ export default function TasksForm({
       ...data,
       assigneeId: data.assigneeId === "" ? null : data.assigneeId,
     };
-    dispatch(createTask(payload));
+    if (task) {
+      dispatch(editTaskThunk({ ...payload, id: task.id }));
+    } else dispatch(createTask(payload));
     reset();
     onClose();
   };
@@ -49,7 +65,7 @@ export default function TasksForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-3">
-        <label htmlFor="title">Name: </label>
+        <label htmlFor="title">Title: </label>
         <input
           id="title"
           type="text"

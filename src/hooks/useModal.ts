@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-type Mode = "createProjectForm" | "editProjectForm" | "createTaskForm" | "deleteProject" | null;
+type Mode = "createProjectForm" | "editProjectForm" | "createTaskForm" | "deleteProject" | "editTaskForm" | null;
 
 
 
-export const useProjectModal = () => {
+export const useModal = () => {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [mode, setMode] = useState<Mode>(null);
   const openModal = (modeValue:Mode) => {
@@ -20,6 +20,7 @@ export const useProjectModal = () => {
     "editProjectForm": "Edit Project",
     "createTaskForm": "Create new Task",
     "deleteProject": "Delete Project",
+    "editTaskForm": "Edit Task",
     "default": ""
   } as Record<string, string> 
 

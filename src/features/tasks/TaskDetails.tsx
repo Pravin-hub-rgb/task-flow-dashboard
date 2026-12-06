@@ -5,8 +5,12 @@ import { selectUserById, selectAllUsers } from "../users/usersSlice";
 import EmptyState from "../../components/EmptyState";
 import { getDeadlineStyle } from "../../utility/dateUtilities";
 import { selectActivityByTaskId } from "../activity/activitySlice";
+import { useModal } from "../../hooks/useModal";
+import Modal from "../../components/Modal";
+import TasksForm from "./TasksForm";
 
 export default function TaskDetails() {
+  const { openModal, isOpenModal, closeModal, lookupTitle, mode } = useModal();
   const { id } = useParams();
   const task = useAppSelector((state) => selectTaskById(state, id ?? ""));
   const assignee = useAppSelector((state) =>
@@ -20,90 +24,122 @@ export default function TaskDetails() {
   if (!task) {
     return <EmptyState message="Task not found" />;
   }
-
+  const defaultValue = {
+    title: task.title  || "",
+    description: task.description || "",
+    projectId: task.projectId  || "",
+    assigneeId: task.assigneeId || "",
+    priority: task.priority || "",
+    dueDate: task.dueDate || "",
+  }
+  const onClose = () => {
+    closeModal();
+  };
   return (
-    <main className="p-8 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-4">{task.title}</h1>
-      <div className="rounded-lg border bg-white p-4 shadow-sm space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-500">Description</h2>
-          <p className="text-slate-800">{task.description}</p>
+    <>
+      {isOpenModal && (
+        <Modal handleModal={onClose} title={lookupTitle[mode ?? "default"]}>
+          {mode === "editTaskForm" && (
+            <TasksForm defaultValue={defaultValue} onClose={onClose} projectId={task.projectId} task={task} />
+          )}
+        </Modal>
+      )}
+      <main className="p-8 max-w-4xl mx-auto">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold mb-4">{task.title}</h1>
+          <button
+            className="border rounded px-2 cursor-pointer h-[30px]"
+            onClick={() => openModal("editTaskForm")}
+          >
+            Edit Task
+          </button>
         </div>
-        <div className="flex flex-wrap gap-6">
+        <div className="rounded-lg border bg-white p-4 shadow-sm space-y-3">
           <div>
-            <h2 className="text-sm font-semibold text-slate-500">Assignee</h2>
-            <p className="text-slate-800">
-              {assignee ? assignee.name : "Unassigned"}
-            </p>
+            <h2 className="text-sm font-semibold text-slate-500">
+              Description
+            </h2>
+            <p className="text-slate-800">{task.description}</p>
           </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-500">Priority</h2>
-            <span
-              className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-                task.priority === "high"
-                  ? "bg-red-100 text-red-700"
-                  : task.priority === "medium"
-                    ? "bg-amber-100 text-amber-700"
-                    : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {task.priority}
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-500">Due Date</h2>
-            <p className={`text-sm ${getDeadlineStyle(task.dueDate)}`}>
-              {task.dueDate}
-            </p>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-500">Status</h2>
-            <p className="text-slate-800">{task.status}</p>
+          <div className="flex flex-wrap gap-6">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-500">Assignee</h2>
+              <p className="text-slate-800">
+                {assignee ? assignee.name : "Unassigned"}
+              </p>
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-500">Priority</h2>
+              <span
+                className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                  task.priority === "high"
+                    ? "bg-red-100 text-red-700"
+                    : task.priority === "medium"
+                      ? "bg-amber-100 text-amber-700"
+                      : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {task.priority}
+              </span>
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-500">Due Date</h2>
+              <p className={`text-sm ${getDeadlineStyle(task.dueDate)}`}>
+                {task.dueDate}
+              </p>
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-500">Status</h2>
+              <p className="text-slate-800">{task.status}</p>
+            </div>
           </div>
         </div>
-      </div>
-      <section className="mt-6">
-        <h2 className="text-lg font-semibold mb-3">History</h2>
-        {activities.length === 0 ? (
-          <p className="text-sm text-slate-400">No history yet</p>
-        ) : (
-          <ul className="space-y-2">
-            {activities.map((activity) => {
-              const actor = users.find((u) => u.id === activity.updatedBy);
-              return (
-                <li
-                  key={activity.id}
-                  className="rounded-md border bg-white p-3 shadow-sm"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-600">
-                      {activity.type.replace("_", " ")}
-                    </span>
-                    <time
-                      className="text-xs text-slate-400"
-                      dateTime={activity.createdAt}
-                    >
-                      {new Date(activity.createdAt).toLocaleString(undefined, {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </time>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-800">
-                    {activity.detail}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    by {actor ? actor.name : activity.updatedBy}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </main>
+        <section className="mt-6">
+          <h2 className="text-lg font-semibold mb-3">History</h2>
+          {activities.length === 0 ? (
+            <p className="text-sm text-slate-400">No history yet</p>
+          ) : (
+            <ul className="space-y-2">
+              {activities.map((activity) => {
+                const actor = users.find((u) => u.id === activity.updatedBy);
+                return (
+                  <li
+                    key={activity.id}
+                    className="rounded-md border bg-white p-3 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-600">
+                        {activity.type.replace("_", " ")}
+                      </span>
+                      <time
+                        className="text-xs text-slate-400"
+                        dateTime={activity.createdAt}
+                      >
+                        {new Date(activity.createdAt).toLocaleString(
+                          undefined,
+                          {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}
+                      </time>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-800">
+                      {activity.detail}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      by {actor ? actor.name : activity.updatedBy}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

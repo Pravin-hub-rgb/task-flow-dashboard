@@ -5,18 +5,16 @@ import { selectAllProjects } from "./projectsSlice";
 import { getDeadlineStyle } from "../../utility/dateUtilities";
 import Modal from "../../components/Modal";
 import ProjectForm from "./ProjectForm";
-import { useProjectModal } from "../../hooks/useProjectModal";
+import { useModal } from "../../hooks/useModal";
 import { selectProjectProgress } from "../tasks/tasksSlice";
 import type { Project } from "./types";
 
 function ProjectListItem({ project }: { project: Project }) {
-  const { done: doneProjects, total: totalProjects } = useAppSelector(
-    (state) => selectProjectProgress(state, project.id),
+  const { done: doneProjects, total: totalProjects } = useAppSelector((state) =>
+    selectProjectProgress(state, project.id),
   );
   const percent =
-    totalProjects === 0
-      ? 0
-      : Math.round((doneProjects / totalProjects) * 100);
+    totalProjects === 0 ? 0 : Math.round((doneProjects / totalProjects) * 100);
   return (
     <li className="border rounded">
       <Link to={`/projects/${project.id}`} className="block m-2">
@@ -35,7 +33,7 @@ function ProjectListItem({ project }: { project: Project }) {
 
 export default function ProjectPage() {
   const projects = useAppSelector(selectAllProjects);
-  const { isOpenModal, openModal, closeModal, mode } = useProjectModal();
+  const { isOpenModal, openModal, closeModal, mode } = useModal();
   const onClose = () => {
     closeModal();
   };
@@ -63,7 +61,9 @@ export default function ProjectPage() {
             ))}
           </ul>
         )}
-        <button onClick={() => openModal("createProjectForm")}>Add Project +</button>
+        <button onClick={() => openModal("createProjectForm")}>
+          Add Project +
+        </button>
       </main>
     </>
   );

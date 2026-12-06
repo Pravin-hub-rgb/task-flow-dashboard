@@ -9,7 +9,7 @@ export const createTask = createAsyncThunk<
   void,
   Omit<Task, "id" | "createdAt" | "updatedAt" | "status">,
   { state: RootState }
->("tasks/createTask", async (newTaskData: Omit<Task, "id" | "createdAt" | "updatedAt" | "status">, thunkAPI) => {
+>("tasks/createTask", async (newTaskData, thunkAPI) => {
   const currentUser = thunkAPI.getState().auth?.currentUserId ?? "";
   const now = new Date().toISOString();
   const taskData: Task = {

@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { deleteProject, selectProjectById } from "./projectsSlice";
 import EmptyState from "../../components/EmptyState";
 import { getDeadlineStyle } from "../../utility/dateUtilities";
-import { useProjectModal } from "../../hooks/useProjectModal";
+import { useModal } from "../../hooks/useModal";
 import Modal from "../../components/Modal";
 import ProjectForm from "./ProjectForm";
 import {
@@ -17,8 +17,7 @@ import TasksForm from "../tasks/TasksForm";
 export default function ProjectDetail() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isOpenModal, openModal, closeModal, mode, lookupTitle } =
-    useProjectModal();
+  const { isOpenModal, openModal, closeModal, mode, lookupTitle } = useModal();
   const { id } = useParams<{ id: string }>();
   const project = useAppSelector((state) => selectProjectById(state, id || ""));
   const overDueTasks = useAppSelector(selectTasksOverdue);
@@ -92,7 +91,19 @@ export default function ProjectDetail() {
             </div>
           )}
           {mode === "createTaskForm" && (
-            <TasksForm onClose={closeModal} projectId={project.id} />
+            <TasksForm
+              defaultValue={{
+                title: "",
+                description: "",
+                projectId: "",
+                assigneeId: "",
+                priority: "",
+                dueDate: "",
+              }}
+              onClose={closeModal}
+              projectId={project.id}
+              task={undefined}
+            />
           )}
         </Modal>
       )}

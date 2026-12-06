@@ -15,7 +15,6 @@ const initialState = taskAdapter.setAll(
   seedTasks,
 );
 
-
 const tasksSlice = createSlice({
   name: "tasks",
   initialState,
@@ -23,15 +22,25 @@ const tasksSlice = createSlice({
     addTask: (state, action: PayloadAction<Task>) => {
       taskAdapter.addOne(state, action.payload);
     },
-  }
+    editTask: (
+      state,
+      action: PayloadAction<{ id: string; changes: Partial<Task> }>,
+    ) => {
+      const { id, changes } = action.payload;
+      const updatedChanges = {
+        ...changes,
+        updatedAt: new Date().toISOString(),
+      };
+      taskAdapter.updateOne(state, { id, changes: updatedChanges });
+    },
+  },
 });
 
 export const tasksReducer = tasksSlice.reducer;
-export const { addTask } = tasksSlice.actions;
+export const { addTask, editTask } = tasksSlice.actions;
 
-export const { selectAll: selectAllTasks, selectById: selectTaskById } = taskAdapter.getSelectors(
-  (state: RootState) => state.tasks,
-);
+export const { selectAll: selectAllTasks, selectById: selectTaskById } =
+  taskAdapter.getSelectors((state: RootState) => state.tasks);
 
 export const selectTaskByProject = createSelector(
   [selectAllTasks, (_state: RootState, projectId: string) => projectId],
