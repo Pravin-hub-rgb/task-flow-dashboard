@@ -2,6 +2,7 @@ import {
   createEntityAdapter,
   createSelector,
   createSlice,
+  type PayloadAction,
 } from "@reduxjs/toolkit";
 import type { Task } from "./types";
 import { seedTasks } from "./seedTasks";
@@ -14,15 +15,21 @@ const initialState = taskAdapter.setAll(
   seedTasks,
 );
 
+
 const tasksSlice = createSlice({
   name: "tasks",
   initialState,
-  reducers: {},
+  reducers: {
+    addTask: (state, action: PayloadAction<Task>) => {
+      taskAdapter.addOne(state, action.payload);
+    },
+  }
 });
 
 export const tasksReducer = tasksSlice.reducer;
+export const { addTask } = tasksSlice.actions;
 
-export const { selectAll: selectAllTasks } = taskAdapter.getSelectors(
+export const { selectAll: selectAllTasks, selectById: selectTaskById } = taskAdapter.getSelectors(
   (state: RootState) => state.tasks,
 );
 
@@ -43,22 +50,19 @@ export const selectProjectProgress = createSelector(
   },
 );
 
-export const selectTasksOverdue = createSelector(
-  [selectAllTasks],
-  (tasks) => {
-    const overdueTasks = tasks.filter(
-      (t) =>
-        t.status !== "done" &&
-        t.dueDate &&
-        new Date(t.dueDate).getTime() < Date.now(),
-    );
-    const overdueTasksObj = overdueTasks.reduce<Record<string, Task>>(
-      (acc, t) => {
-        acc[t.id] = t;
-        return acc;
-      },
-      {},
-    );
-    return overdueTasksObj;
-  },
-);
+export const selectTasksOverdue = createSelector([selectAllTasks], (tasks) => {
+  const overdueTasks = tasks.filter(
+    (t) =>
+      t.status !== "done" &&
+      t.dueDate &&
+      new Date(t.dueDate).getTime() < Date.now(),
+  );
+  const overdueTasksObj = overdueTasks.reduce<Record<string, Task>>(
+    (acc, t) => {
+      acc[t.id] = t;
+      return acc;
+    },
+    {},
+  );
+  return overdueTasksObj;
+});

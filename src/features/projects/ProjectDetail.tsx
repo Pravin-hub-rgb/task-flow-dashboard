@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { deleteProject, selectProjectById } from "./projectsSlice";
 import EmptyState from "../../components/EmptyState";
@@ -12,15 +12,17 @@ import {
   selectTasksOverdue,
 } from "../tasks/tasksSlice";
 import type { Task } from "../tasks/types";
+import TasksForm from "../tasks/TasksForm";
 
 export default function ProjectDetail() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isOpenModal, openModal, closeModal, mode } = useProjectModal();
+  const { isOpenModal, openModal, closeModal, mode, lookupTitle } =
+    useProjectModal();
   const { id } = useParams<{ id: string }>();
   const project = useAppSelector((state) => selectProjectById(state, id || ""));
-  const overDueTasks = useAppSelector(selectTasksOverdue)
-  const {done: doneProjects, total: totalProjects} = useAppSelector((state) =>
+  const overDueTasks = useAppSelector(selectTasksOverdue);
+  const { done: doneProjects, total: totalProjects } = useAppSelector((state) =>
     selectProjectProgress(state, id || ""),
   );
   const tasks = useAppSelector((state) => selectTaskByProject(state, id || ""));
@@ -54,20 +56,15 @@ export default function ProjectDetail() {
   return (
     <>
       {isOpenModal && (
-        <Modal
-          handleModal={onClose}
-          title={`${mode === "form" ? "Edit Form" : "Delete Project"}`}
-        >
-          {mode === "form" ? (
+        <Modal handleModal={onClose} title={lookupTitle[mode ?? "default"]}>
+          {mode === "editProjectForm" && (
             <ProjectForm
               onClose={onClose}
               defaultValue={defaultValue}
               project={project}
             />
-          ) : (
-            ""
           )}
-          {mode === "confirmation" ? (
+          {mode === "deleteProject" && (
             <div>
               <p>
                 This will delete the project and all its tasks. Are you sure?
@@ -93,8 +90,9 @@ export default function ProjectDetail() {
                 </button>
               </div>
             </div>
-          ) : (
-            ""
+          )}
+          {mode === "createTaskForm" && (
+            <TasksForm onClose={closeModal} projectId={project.id} />
           )}
         </Modal>
       )}
@@ -104,13 +102,13 @@ export default function ProjectDetail() {
           <div className="flex gap-4">
             <button
               className="cursor-pointer"
-              onClick={() => openModal("form")}
+              onClick={() => openModal("editProjectForm")}
             >
               Edit
             </button>
             <button
               className="cursor-pointer text-red-500"
-              onClick={() => openModal("confirmation")}
+              onClick={() => openModal("deleteProject")}
             >
               Delete
             </button>
@@ -141,7 +139,15 @@ export default function ProjectDetail() {
             Deadline: {project.deadline}
           </span>
         </div>
-        <div className="border-t mt-4 pt-4">
+        <div className="border-t pt-4 flex justify-end">
+          <button
+            onClick={() => openModal("createTaskForm")}
+            className="border px-2 rounded cursor-pointer"
+          >
+            Add Tasks
+          </button>
+        </div>
+        <div className="mt-1 pt-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {allStatus.map(({ key, label }) => {
               const list = grouped[key] ?? [];
@@ -160,43 +166,44 @@ export default function ProjectDetail() {
                       list.map((t) => {
                         const isOverdue = Boolean(overDueTasks[t.id]);
                         return (
-                          <div
-                            key={t.id}
-                            className={`rounded-md border bg-white p-3 shadow-sm ${
-                              isOverdue
-                                ? "border-red-300 ring-1 ring-red-200"
-                                : "border-slate-200"
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <h3 className="font-medium text-slate-900">
-                                {t.title}
-                              </h3>
-                              {isOverdue && (
-                                <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                                  Overdue
+                          <Link key={t.id} to={`/tasks/${t.id}`}>
+                            <div
+                              className={`rounded-md border bg-white p-3 shadow-sm ${
+                                isOverdue
+                                  ? "border-red-300 ring-1 ring-red-200"
+                                  : "border-slate-200"
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <h3 className="font-medium text-slate-900">
+                                  {t.title}
+                                </h3>
+                                {isOverdue && (
+                                  <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                    Overdue
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                                    t.priority === "high"
+                                      ? "bg-red-100 text-red-700"
+                                      : t.priority === "medium"
+                                        ? "bg-amber-100 text-amber-700"
+                                        : "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {t.priority}
                                 </span>
-                              )}
+                                <span
+                                  className={`text-xs ${getDeadlineStyle(t.dueDate)}`}
+                                >
+                                  {t.dueDate}
+                                </span>
+                              </div>
                             </div>
-                            <div className="mt-2 flex items-center justify-between gap-2">
-                              <span
-                                className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-                                  t.priority === "high"
-                                    ? "bg-red-100 text-red-700"
-                                    : t.priority === "medium"
-                                      ? "bg-amber-100 text-amber-700"
-                                      : "bg-slate-100 text-slate-600"
-                                }`}
-                              >
-                                {t.priority}
-                              </span>
-                              <span
-                                className={`text-xs ${getDeadlineStyle(t.dueDate)}`}
-                              >
-                                {t.dueDate}
-                              </span>
-                            </div>
-                          </div>
+                          </Link>
                         );
                       })
                     )}

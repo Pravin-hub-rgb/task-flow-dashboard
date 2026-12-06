@@ -7,7 +7,7 @@ import { selectCurrentUser } from "../auth/authSlice";
 import type { Project } from "./types";
 
 const ProjectFormFields = z.object({
-  name: z.string().min(1, "Project is required"),
+  name: z.string().min(1, "Project name is required"),
   description: z.string().optional(),
   deadline: z
     .string()

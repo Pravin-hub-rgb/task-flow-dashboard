@@ -1,6 +1,7 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import usersReducer from "../features/users/usersSlice";
 import authReducer from "../features/auth/authSlice";
+import activityReducer from "../features/activity/activitySlice";
 import {
   FLUSH,
   REHYDRATE,
@@ -25,7 +26,8 @@ const rootReducer = combineReducers({
   users: usersReducer,
   auth: authReducer,
   projects: projectsReducer,
-  tasks: tasksReducer
+  tasks: tasksReducer,
+  activity: activityReducer
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -43,14 +43,12 @@ export default function ProjectPage() {
     <>
       {isOpenModal && (
         <Modal handleModal={() => closeModal()} title="Create Project">
-          {mode === "form" ? (
+          {mode === "createProjectForm" && (
             <ProjectForm
               onClose={onClose}
               defaultValue={{ name: "", deadline: "", description: "" }}
               project={undefined}
             />
-          ) : (
-            ""
           )}
         </Modal>
       )}
@@ -65,7 +63,7 @@ export default function ProjectPage() {
             ))}
           </ul>
         )}
-        <button onClick={() => openModal("form")}>Add Project +</button>
+        <button onClick={() => openModal("createProjectForm")}>Add Project +</button>
       </main>
     </>
   );

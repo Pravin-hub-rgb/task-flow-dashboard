@@ -55,3 +55,10 @@
 - What broke: the store cleared fine (currentUserId was null) but the DOM rendered as an empty div, and findByText("Login Page") timed out.
 - What fixed it: in the test I had nested path="/login" INSIDE the ProtectedRoute layout, so once logged out the guard returned Navigate to /login forever and its child (the login route) never rendered through Outlet. Moved the /login route OUTSIDE ProtectedRoute, matching App.tsx.
 - What I learned: public routes must live outside the auth guard, in tests the same as in the app. If a redirect target is a child of the guard that redirects to it, you get a dead loop and a blank screen.
+
+## 2026-12-06 | TD-9 | Activity history always empty — selector filtered on the wrong field
+- What I was doing: showing the "created" entry on the new /tasks/:id detail page.
+- What broke: the History section always said "No history yet" even right after creating a task, though the entry was in the store.
+- What fixed it: selectActivityByTaskId filtered with `a.id === taskId` (the entry's own id) instead of `a.taskId === taskId`. One-character-class bug: the field that links an entry to a task is taskId.
+- What I learned: when a list comes back empty but you know the data exists, check the filter predicate first — especially that you compared the foreign key, not the primary key.
+

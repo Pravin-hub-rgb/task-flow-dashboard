@@ -66,7 +66,7 @@ describe("ProjectForm", () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-    expect(await screen.findByText("Project is required")).toBeInTheDocument();
+    expect(await screen.findByText("Project name is required")).toBeInTheDocument();
   });
 
   it("shows a message under the deadline field when it is empty", async () => {

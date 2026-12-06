@@ -1,5 +1,5 @@
-type Status = "todo" | "in_progress" | "in_review" | "done";
-type Priority = "low" | "medium" | "high";
+export type Status = "todo" | "in_progress" | "in_review" | "done";
+export type Priority = "low" | "medium" | "high";
 
 export interface Task {
   id: string;
