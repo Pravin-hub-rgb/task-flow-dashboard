@@ -1,5 +1,5 @@
-import { useParams } from "react-router-dom";
-import { useAppSelector } from "../../app/hooks";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectTaskById } from "./tasksSlice";
 import { selectUserById, selectAllUsers } from "../users/usersSlice";
 import EmptyState from "../../components/EmptyState";
@@ -8,6 +8,7 @@ import { selectActivityByTaskId } from "../activity/activitySlice";
 import { useModal } from "../../hooks/useModal";
 import Modal from "../../components/Modal";
 import TasksForm from "./TasksForm";
+import { deleteTaskThunk } from "./deleteTaskThunk";
 
 export default function TaskDetails() {
   const { openModal, isOpenModal, closeModal, lookupTitle, mode } = useModal();
@@ -19,19 +20,20 @@ export default function TaskDetails() {
   const activities = useAppSelector((state) =>
     selectActivityByTaskId(state, id ?? ""),
   );
+  const dispatch = useAppDispatch();
   const users = useAppSelector(selectAllUsers);
-
+  const navigate = useNavigate();
   if (!task) {
     return <EmptyState message="Task not found" />;
   }
   const defaultValue = {
-    title: task.title  || "",
+    title: task.title || "",
     description: task.description || "",
-    projectId: task.projectId  || "",
+    projectId: task.projectId || "",
     assigneeId: task.assigneeId || "",
     priority: task.priority || "",
     dueDate: task.dueDate || "",
-  }
+  };
   const onClose = () => {
     closeModal();
   };
@@ -40,19 +42,57 @@ export default function TaskDetails() {
       {isOpenModal && (
         <Modal handleModal={onClose} title={lookupTitle[mode ?? "default"]}>
           {mode === "editTaskForm" && (
-            <TasksForm defaultValue={defaultValue} onClose={onClose} projectId={task.projectId} task={task} />
+            <TasksForm
+              defaultValue={defaultValue}
+              onClose={onClose}
+              projectId={task.projectId}
+              task={task}
+            />
+          )}
+          {mode === "deleteTask" && (
+            <div>
+              <p>This will delete the task. Are you sure?</p>
+              <div className="flex justify-between mt-4">
+                <button
+                  onClick={() => {
+                    closeModal();
+                  }}
+                  className="border px-4 rounded"
+                >
+                  No
+                </button>
+                <button
+                  onClick={() => {
+                    dispatch(deleteTaskThunk(task.id));
+                    closeModal();
+                    navigate("/projects");
+                  }}
+                  className="text-red-500 border px-4 rounded"
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
           )}
         </Modal>
       )}
       <main className="p-8 max-w-4xl mx-auto">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold mb-4">{task.title}</h1>
-          <button
-            className="border rounded px-2 cursor-pointer h-[30px]"
-            onClick={() => openModal("editTaskForm")}
-          >
-            Edit Task
-          </button>
+          <div className="flex gap-2">
+            <button
+              className="border rounded px-2 cursor-pointer h-[30px]"
+              onClick={() => openModal("editTaskForm")}
+            >
+              Edit Task
+            </button>
+            <button
+              className="border rounded px-2 cursor-pointer h-[30px] text-red-500"
+              onClick={() => openModal("deleteTask")}
+            >
+              Delete
+            </button>
+          </div>
         </div>
         <div className="rounded-lg border bg-white p-4 shadow-sm space-y-3">
           <div>

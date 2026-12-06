@@ -33,11 +33,21 @@ const tasksSlice = createSlice({
       };
       taskAdapter.updateOne(state, { id, changes: updatedChanges });
     },
+    deleteTask: (state, action: PayloadAction<string>) => {
+      taskAdapter.removeOne(state, action.payload);
+    },
+    removeTasksByProject: (state, action: PayloadAction<string>) => {
+      const ids = state.ids.filter((id) => {
+        const task = state.entities[id];
+        return task?.projectId === action.payload;
+      });
+      taskAdapter.removeMany(state, ids);
+    },
   },
 });
 
 export const tasksReducer = tasksSlice.reducer;
-export const { addTask, editTask } = tasksSlice.actions;
+export const { addTask, editTask, deleteTask, removeTasksByProject } = tasksSlice.actions;
 
 export const { selectAll: selectAllTasks, selectById: selectTaskById } =
   taskAdapter.getSelectors((state: RootState) => state.tasks);

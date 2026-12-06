@@ -21,6 +21,12 @@ const activitySlice = createSlice({
     addActivityEntry: (state, action: PayloadAction<ActivityEntry>) => {
       state.entries.push(action.payload);
     },
+    removeActivityForTask: (state, action: PayloadAction<string | string[]>) => {
+      const taskIds = Array.isArray(action.payload)
+        ? action.payload
+        : [action.payload];
+      state.entries = state.entries.filter((a) => !taskIds.includes(a.taskId));
+    },
   },
 });
 
@@ -33,4 +39,4 @@ export const selectActivityByTaskId = createSelector(
 );
 
 export default activitySlice.reducer;
-export const { addActivityEntry } = activitySlice.actions;
+export const { addActivityEntry, removeActivityForTask } = activitySlice.actions;

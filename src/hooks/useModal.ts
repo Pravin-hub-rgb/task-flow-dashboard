@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Mode = "createProjectForm" | "editProjectForm" | "createTaskForm" | "deleteProject" | "editTaskForm" | null;
+type Mode = "createProjectForm" | "editProjectForm" | "createTaskForm" | "deleteProject" | "editTaskForm" | "deleteTask" | null;
 
 
 
@@ -21,6 +21,7 @@ export const useModal = () => {
     "createTaskForm": "Create new Task",
     "deleteProject": "Delete Project",
     "editTaskForm": "Edit Task",
+    "deleteTask": "Delete Task",
     "default": ""
   } as Record<string, string> 
 

@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { deleteProject, selectProjectById } from "./projectsSlice";
+import { selectProjectById } from "./projectsSlice";
+import { deleteProjectThunk } from "./deleteProjectThunk";
 import EmptyState from "../../components/EmptyState";
 import { getDeadlineStyle } from "../../utility/dateUtilities";
 import { useModal } from "../../hooks/useModal";
@@ -79,7 +80,7 @@ export default function ProjectDetail() {
                 </button>
                 <button
                   onClick={() => {
-                    dispatch(deleteProject(project.id));
+                    dispatch(deleteProjectThunk(project.id));
                     closeModal();
                     navigate("/projects");
                   }}
