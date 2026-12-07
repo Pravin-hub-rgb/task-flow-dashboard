@@ -1,4 +1,5 @@
-export type Status = "todo" | "in_progress" | "in_review" | "done";
+export const AllStatus = ["todo", "in_progress", "in_review", "done"] as const;
+export type Status =  typeof AllStatus[number]; 
 export type Priority = "low" | "medium" | "high";
 
 export interface Task {

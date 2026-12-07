@@ -9,8 +9,14 @@ import { useModal } from "../../hooks/useModal";
 import Modal from "../../components/Modal";
 import TasksForm from "./TasksForm";
 import { deleteTaskThunk } from "./deleteTaskThunk";
+import { selectCurrentUser } from "../auth/authSlice";
+import { canSeeTask } from "../../utility/permissions";
+import NotAllowed from "../../components/NotAllowed";
+import { usePermissions } from "../auth/usePermissions";
 
 export default function TaskDetails() {
+  const currentUser = useAppSelector(selectCurrentUser);
+
   const { openModal, isOpenModal, closeModal, lookupTitle, mode } = useModal();
   const { id } = useParams();
   const task = useAppSelector((state) => selectTaskById(state, id ?? ""));
@@ -23,6 +29,7 @@ export default function TaskDetails() {
   const dispatch = useAppDispatch();
   const users = useAppSelector(selectAllUsers);
   const navigate = useNavigate();
+  const { isAdmin } = usePermissions();
   if (!task) {
     return <EmptyState message="Task not found" />;
   }
@@ -34,6 +41,10 @@ export default function TaskDetails() {
     priority: task.priority || "",
     dueDate: task.dueDate || "",
   };
+
+  if (!canSeeTask(currentUser, task)) {
+    return <NotAllowed />;
+  }
   const onClose = () => {
     closeModal();
   };
@@ -79,20 +90,22 @@ export default function TaskDetails() {
       <main className="p-8 max-w-4xl mx-auto">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold mb-4">{task.title}</h1>
-          <div className="flex gap-2">
-            <button
-              className="border rounded px-2 cursor-pointer h-[30px]"
-              onClick={() => openModal("editTaskForm")}
-            >
-              Edit Task
-            </button>
-            <button
-              className="border rounded px-2 cursor-pointer h-[30px] text-red-500"
-              onClick={() => openModal("deleteTask")}
-            >
-              Delete
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="flex gap-2">
+              <button
+                className="border rounded px-2 cursor-pointer h-[30px]"
+                onClick={() => openModal("editTaskForm")}
+              >
+                Edit Task
+              </button>
+              <button
+                className="border rounded px-2 cursor-pointer h-[30px] text-red-500"
+                onClick={() => openModal("deleteTask")}
+              >
+                Delete
+              </button>
+            </div>
+          )}
         </div>
         <div className="rounded-lg border bg-white p-4 shadow-sm space-y-3">
           <div>

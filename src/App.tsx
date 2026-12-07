@@ -29,11 +29,11 @@ export default function App() {
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/projects" element={<ProjectPage />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
-                <Route path="/tasks/:id" element={<TaskDetails />} />
               </Route>
               <Route element={<RoleRoute requiredRole="employee" />}>
                 <Route path="/my-board" element={<MyBoard />} />
               </Route>
+              <Route path="/tasks/:id" element={<TaskDetails />} />
             </Route>
           </Route>
           <Route path="/login" element={<LoginPage />} />

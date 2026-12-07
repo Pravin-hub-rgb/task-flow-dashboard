@@ -47,10 +47,18 @@ const tasksSlice = createSlice({
 });
 
 export const tasksReducer = tasksSlice.reducer;
-export const { addTask, editTask, deleteTask, removeTasksByProject } = tasksSlice.actions;
+export const { addTask, editTask, deleteTask, removeTasksByProject } =
+  tasksSlice.actions;
 
 export const { selectAll: selectAllTasks, selectById: selectTaskById } =
   taskAdapter.getSelectors((state: RootState) => state.tasks);
+
+export const selectTaskByAssignee = createSelector(
+  [selectAllTasks, (_state: RootState, assigneeId: string) => assigneeId],
+  (tasks, assigneeId) => {
+    return tasks.filter((t) => t.assigneeId === assigneeId);
+  },
+);
 
 export const selectTaskByProject = createSelector(
   [selectAllTasks, (_state: RootState, projectId: string) => projectId],

@@ -3,6 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import {
   tasksReducer,
   selectTaskByProject,
+  selectTaskByAssignee,
   selectProjectProgress,
   selectTasksOverdue,
 } from "./tasksSlice";
@@ -91,5 +92,25 @@ describe("selectTasksOverdue", () => {
       makeTask({ id: "finished", status: "done", dueDate: past }),
     ]);
     expect(selectTasksOverdue(store.getState())).toEqual({});
+  });
+});
+
+describe("selectTaskByAssignee", () => {
+  it("returns only tasks assigned to that user", () => {
+    const store = storeWith([
+      makeTask({ id: "a", assigneeId: "u2" }),
+      makeTask({ id: "b", assigneeId: "u3" }),
+      makeTask({ id: "c", assigneeId: "u2" }),
+      makeTask({ id: "d", assigneeId: null }),
+    ]);
+    const result = selectTaskByAssignee(store.getState(), "u2");
+    expect(result.map((t) => t.id)).toEqual(["a", "c"]);
+  });
+
+  it("returns empty for a user with no tasks", () => {
+    const store = storeWith([
+      makeTask({ id: "a", assigneeId: "u2" }),
+    ]);
+    expect(selectTaskByAssignee(store.getState(), "u9")).toEqual([]);
   });
 });

@@ -12,6 +12,7 @@ import {
   selectTaskByProject,
   selectTasksOverdue,
 } from "../tasks/tasksSlice";
+import { selectAllUsers } from "../users/usersSlice";
 import type { Task } from "../tasks/types";
 import TasksForm from "../tasks/TasksForm";
 
@@ -22,6 +23,7 @@ export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const project = useAppSelector((state) => selectProjectById(state, id || ""));
   const overDueTasks = useAppSelector(selectTasksOverdue);
+  const users = useAppSelector(selectAllUsers);
   const { done: doneProjects, total: totalProjects } = useAppSelector((state) =>
     selectProjectProgress(state, id || ""),
   );
@@ -177,6 +179,9 @@ export default function ProjectDetail() {
                     ) : (
                       list.map((t) => {
                         const isOverdue = Boolean(overDueTasks[t.id]);
+                        const assignee = t.assigneeId
+                          ? users.find((u) => u.id === t.assigneeId)
+                          : undefined;
                         return (
                           <Link key={t.id} to={`/tasks/${t.id}`}>
                             <div
@@ -214,6 +219,9 @@ export default function ProjectDetail() {
                                   {t.dueDate}
                                 </span>
                               </div>
+                              <p className="mt-1 text-xs text-slate-500">
+                                {assignee ? assignee.name : "Unassigned"}
+                              </p>
                             </div>
                           </Link>
                         );
