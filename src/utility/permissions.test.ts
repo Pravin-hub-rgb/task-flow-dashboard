@@ -1,6 +1,6 @@
 import { it, expect, describe } from "vitest";
-import { canSeeTask } from "./permissions";
-import type { Task } from "../features/tasks/types";
+import { canSeeTask, canMoveTask } from "./permissions";
+import type { Status, Task } from "../features/tasks/types";
 import type { User } from "../features/users/types";
 
 const task: Task = {
@@ -59,5 +59,65 @@ describe("canSeeTask", () => {
   it("returns false when there is no user", () => {
     expect(canSeeTask(null, task)).toBe(false);
     expect(canSeeTask(undefined, task)).toBe(false);
+  });
+});
+
+const withStatus = (status: Status): Task => ({ ...task, status });
+
+describe("canMoveTask", () => {
+  it("employee can move own task forward one step (todo → in_progress)", () => {
+    expect(canMoveTask(assignee, withStatus("todo"), "in_progress")).toBe(true);
+  });
+
+  it("employee can move own task back one step (in_progress → todo)", () => {
+    expect(canMoveTask(assignee, withStatus("in_progress"), "todo")).toBe(true);
+  });
+
+  it("employee can move in_review back to in_progress", () => {
+    expect(canMoveTask(assignee, withStatus("in_review"), "in_progress")).toBe(
+      true,
+    );
+  });
+
+  it("employee cannot skip steps (todo → in_review)", () => {
+    expect(canMoveTask(assignee, withStatus("todo"), "in_review")).toBe(false);
+  });
+
+  it("employee cannot move to done", () => {
+    expect(canMoveTask(assignee, withStatus("in_review"), "done")).toBe(false);
+  });
+
+  it("employee cannot move out of done", () => {
+    expect(canMoveTask(assignee, withStatus("done"), "in_review")).toBe(false);
+  });
+
+  it("employee cannot move someone else's task", () => {
+    expect(canMoveTask(otherEmployee, withStatus("todo"), "in_progress")).toBe(
+      false,
+    );
+  });
+
+  it("moving to the same status is never allowed", () => {
+    expect(canMoveTask(assignee, withStatus("todo"), "todo")).toBe(false);
+    expect(canMoveTask(admin, withStatus("done"), "done")).toBe(false);
+  });
+
+  it("admin can approve in_review → done", () => {
+    expect(canMoveTask(admin, withStatus("in_review"), "done")).toBe(true);
+  });
+
+  it("admin can send done back", () => {
+    expect(canMoveTask(admin, withStatus("done"), "in_progress")).toBe(true);
+  });
+
+  it("admin can skip steps (todo → done)", () => {
+    expect(canMoveTask(admin, withStatus("todo"), "done")).toBe(true);
+  });
+
+  it("returns false with no user", () => {
+    expect(canMoveTask(null, withStatus("todo"), "in_progress")).toBe(false);
+    expect(canMoveTask(undefined, withStatus("todo"), "in_progress")).toBe(
+      false,
+    );
   });
 });

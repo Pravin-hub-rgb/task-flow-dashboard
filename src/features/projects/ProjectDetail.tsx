@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectProjectById } from "./projectsSlice";
 import { deleteProjectThunk } from "./deleteProjectThunk";
@@ -13,8 +14,12 @@ import {
   selectTasksOverdue,
 } from "../tasks/tasksSlice";
 import { selectAllUsers } from "../users/usersSlice";
-import type { Task } from "../tasks/types";
+import type { Status, Task } from "../tasks/types";
 import TasksForm from "../tasks/TasksForm";
+import { selectCurrentUser } from "../auth/authSlice";
+import { canMoveTask } from "../../utility/permissions";
+import { moveTaskThunk } from "../tasks/moveTaskThunk";
+import { MoreHorizontal } from "lucide-react";
 
 export default function ProjectDetail() {
   const navigate = useNavigate();
@@ -24,10 +29,33 @@ export default function ProjectDetail() {
   const project = useAppSelector((state) => selectProjectById(state, id || ""));
   const overDueTasks = useAppSelector(selectTasksOverdue);
   const users = useAppSelector(selectAllUsers);
+  const currentUser = useAppSelector(selectCurrentUser);
   const { done: doneProjects, total: totalProjects } = useAppSelector((state) =>
     selectProjectProgress(state, id || ""),
   );
   const tasks = useAppSelector((state) => selectTaskByProject(state, id || ""));
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
+
+  const handleMove = async (taskId: string, targetStatus: Status) => {
+    setMoveError(null);
+    try {
+      await dispatch(moveTaskThunk({ taskId, targetStatus })).unwrap();
+      setOpenMenuId(null);
+    } catch (err) {
+      setMoveError(typeof err === "string" ? err : "Move not allowed.");
+    }
+  };
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenuId(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [openMenuId]);
+
   if (!project) {
     return <EmptyState message="Project not found" />;
   }
@@ -111,6 +139,11 @@ export default function ProjectDetail() {
         </Modal>
       )}
       <main className="p-8 max-w-4xl mx-auto">
+        {moveError && (
+          <p role="alert" className="mb-3 text-sm text-red-600">
+            {moveError}
+          </p>
+        )}
         <div className="flex justify-between px-4">
           <h1 className="text-3xl font-bold mb-2">{project.name}</h1>
           <div className="flex gap-4">
@@ -182,24 +215,26 @@ export default function ProjectDetail() {
                         const assignee = t.assigneeId
                           ? users.find((u) => u.id === t.assigneeId)
                           : undefined;
+                        const allowed = allStatus.filter(
+                          (c) =>
+                            currentUser &&
+                            canMoveTask(currentUser, t, c.key),
+                        );
+                        const isMenuOpen = openMenuId === t.id;
                         return (
-                          <Link key={t.id} to={`/tasks/${t.id}`}>
-                            <div
-                              className={`rounded-md border bg-white p-3 shadow-sm ${
-                                isOverdue
-                                  ? "border-red-300 ring-1 ring-red-200"
-                                  : "border-slate-200"
-                              }`}
-                            >
+                          <div
+                            key={t.id}
+                            className={`relative rounded-md border bg-white p-3 shadow-sm ${
+                              isOverdue
+                                ? "border-red-300 ring-1 ring-red-200"
+                                : "border-slate-200"
+                            }`}
+                          >
+                            <Link to={`/tasks/${t.id}`} className="block pr-20">
                               <div className="flex items-start justify-between gap-2">
                                 <h3 className="font-medium text-slate-900">
                                   {t.title}
                                 </h3>
-                                {isOverdue && (
-                                  <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                                    Overdue
-                                  </span>
-                                )}
                               </div>
                               <div className="mt-2 flex items-center justify-between gap-2">
                                 <span
@@ -222,8 +257,52 @@ export default function ProjectDetail() {
                               <p className="mt-1 text-xs text-slate-500">
                                 {assignee ? assignee.name : "Unassigned"}
                               </p>
+                            </Link>
+
+                            <div className="absolute top-2 right-2 flex items-center gap-2">
+                              {isOverdue && (
+                                <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                  Overdue
+                                </span>
+                              )}
+                              {allowed.length > 0 && (
+                                <button
+                                  type="button"
+                                  aria-label="Move to"
+                                  aria-expanded={isMenuOpen}
+                                  aria-haspopup="menu"
+                                  className="cursor-pointer rounded border border-gray-300 p-1 hover:bg-slate-100"
+                                  onClick={() =>
+                                    setOpenMenuId(isMenuOpen ? null : t.id)
+                                  }
+                                >
+                                  <MoreHorizontal size={16} />
+                                </button>
+                              )}
                             </div>
-                          </Link>
+
+                            {isMenuOpen && allowed.length > 0 && (
+                              <div
+                                role="menu"
+                                aria-label="Move to"
+                                className="absolute top-8 right-2 z-20 w-40 rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+                              >
+                                {allowed.map((c) => (
+                                  <button
+                                    key={c.key}
+                                    type="button"
+                                    role="menuitem"
+                                    className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                                    onClick={() => {
+                                      void handleMove(t.id, c.key);
+                                    }}
+                                  >
+                                    Move to {c.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         );
                       })
                     )}
