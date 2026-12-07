@@ -1,15 +1,24 @@
-import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectCurrentUser } from "../auth/authSlice";
 import { selectTaskByAssignee, selectTasksOverdue } from "./tasksSlice";
 import { moveTaskThunk } from "./moveTaskThunk";
 import { selectAllProjects } from "../projects/projectsSlice";
 import { selectAllUsers } from "../users/usersSlice";
-import { getDeadlineStyle } from "../../utility/dateUtilities";
 import { canMoveTask } from "../../utility/permissions";
 import type { Status } from "./types";
-import { MoreHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import TaskCard from "./TaskCard";
 
 const columns: { key: Status; label: string }[] = [
   { key: "todo", label: "Todo" },
@@ -17,6 +26,35 @@ const columns: { key: Status; label: string }[] = [
   { key: "in_review", label: "In Review" },
   { key: "done", label: "Done" },
 ];
+
+function Column({
+  status,
+  label,
+  count,
+  children,
+}: {
+  status: Status;
+  label: string;
+  count: number;
+  children: ReactNode;
+}) {
+  const { setNodeRef } = useDroppable({ id: status });
+  return (
+    <div
+      ref={setNodeRef}
+      data-testid={`column-${status}`}
+      className="flex-1 rounded-lg border bg-slate-50 p-3"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-semibold text-slate-800">{label}</h2>
+        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
+          {count}
+        </span>
+      </div>
+      <div className="flex flex-col gap-2">{children}</div>
+    </div>
+  );
+}
 
 export default function MyBoard() {
   const dispatch = useAppDispatch();
@@ -29,6 +67,10 @@ export default function MyBoard() {
   const users = useAppSelector(selectAllUsers);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
 
   const handleMove = async (taskId: string, targetStatus: Status) => {
     setMoveError(null);
@@ -51,6 +93,19 @@ export default function MyBoard() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [openMenuId]);
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    setActiveId(null);
+    if (!event.over) return;
+    const target = event.over.id;
+    if (target === "todo" || target === "in_progress" || target === "in_review" || target === "done") {
+      void handleMove(event.active.id.toString(), target);
+    }
+  };
+
+  const activeTask = activeId
+    ? tasks.find((t) => t.id === activeId)
+    : undefined;
+
   return (
     <div className="p-4">
       <h1 className="text-2xl font-bold mb-4">My Board</h1>
@@ -60,21 +115,20 @@ export default function MyBoard() {
         </p>
       )}
       <div className="overflow-x-auto">
-        <div className="flex gap-4 min-w-[800px]">
-          {columns.map(({ key, label }) => {
-            const list = tasks.filter((t) => t.status === key);
-            return (
-              <div
-                key={key}
-                className="flex-1 rounded-lg border bg-slate-50 p-3"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-semibold text-slate-800">{label}</h2>
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
-                    {list.length}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-2">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={pointerWithin}
+          onDragStart={(event: DragStartEvent) => {
+            setActiveId(event.active.id.toString());
+          }}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => setActiveId(null)}
+        >
+          <div className="flex gap-4 min-w-[800px]">
+            {columns.map(({ key, label }) => {
+              const list = tasks.filter((t) => t.status === key);
+              return (
+                <Column key={key} status={key} label={label} count={list.length}>
                   {list.length === 0 ? (
                     <p className="text-sm text-slate-400">No tasks</p>
                   ) : (
@@ -91,100 +145,37 @@ export default function MyBoard() {
                         ? users.find((u) => u.id === t.assigneeId)
                         : undefined;
                       const isMenuOpen = openMenuId === t.id;
-
                       return (
-                        <div
+                        <TaskCard
                           key={t.id}
-                          className={`relative rounded-md border bg-white p-3 shadow-sm ${
-                            isOverdue
-                              ? "border-red-300 ring-1 ring-red-200"
-                              : "border-slate-200"
-                          }`}
-                        >
-                          <Link to={`/tasks/${t.id}`} className="block pr-20">
-                            <h3 className="font-medium text-slate-900">
-                              {t.title}
-                            </h3>
-                            {project && (
-                              <p className="mt-1 text-xs text-slate-500">
-                                {project.name}
-                              </p>
-                            )}
-                            <div className="mt-2 flex items-center justify-between gap-2">
-                              <span
-                                className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-                                  t.priority === "high"
-                                    ? "bg-red-100 text-red-700"
-                                    : t.priority === "medium"
-                                      ? "bg-amber-100 text-amber-700"
-                                      : "bg-slate-100 text-slate-600"
-                                }`}
-                              >
-                                {t.priority}
-                              </span>
-                              <span
-                                className={`text-xs ${getDeadlineStyle(t.dueDate)}`}
-                              >
-                                {t.dueDate}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-xs text-slate-500">
-                              {assignee ? assignee.name : "Unassigned"}
-                            </p>
-                          </Link>
-
-                          <div className="absolute top-2 right-2 flex items-center gap-2">
-                            {isOverdue && (
-                              <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                                Overdue
-                              </span>
-                            )}
-                            {allowed.length > 0 && (
-                              <button
-                                type="button"
-                                aria-label="Move to"
-                                aria-expanded={isMenuOpen}
-                                aria-haspopup="menu"
-                                className="cursor-pointer rounded border border-gray-300 p-1 hover:bg-slate-100"
-                                onClick={() =>
-                                  setOpenMenuId(isMenuOpen ? null : t.id)
-                                }
-                              >
-                                <MoreHorizontal size={16} />
-                              </button>
-                            )}
-                          </div>
-
-                          {isMenuOpen && allowed.length > 0 && (
-                            <div
-                              role="menu"
-                              aria-label="Move to"
-                              className="absolute top-8 right-2 z-20 w-40 rounded-md border border-slate-200 bg-white py-1 shadow-lg"
-                            >
-                              {allowed.map((c) => (
-                                <button
-                                  key={c.key}
-                                  type="button"
-                                  role="menuitem"
-                                  className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
-                                  onClick={() => {
-                                    void handleMove(t.id, c.key);
-                                  }}
-                                >
-                                  Move to {c.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
+                          task={t}
+                          isOverdue={isOverdue}
+                          allowed={allowed}
+                          project={project}
+                          assignee={assignee}
+                          isMenuOpen={isMenuOpen}
+                          setOpenMenuId={setOpenMenuId}
+                          handleMove={handleMove}
+                        />
                       );
                     })
                   )}
+                </Column>
+              );
+            })}
+          </div>
+          <DragOverlay>
+            {activeTask ? (
+              <div className="opacity-80 rotate-2 shadow-lg pointer-events-none">
+                <div className="rounded-md border border-slate-300 bg-white p-3">
+                  <h3 className="font-medium text-slate-900">
+                    {activeTask.title}
+                  </h3>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
       </div>
     </div>
   );
