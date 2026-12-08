@@ -16,6 +16,9 @@ const DashboardPage = lazy(
   () => import("./features/dashboard/DashboardPage.tsx"),
 );
 const MyBoard = lazy(() => import("./features/tasks/MyBoard.tsx"));
+const TeamMemberPage = lazy(
+  () => import("./features/users/TeamMemberPage.tsx"),
+);
 
 export default function App() {
   return (
@@ -29,6 +32,7 @@ export default function App() {
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/projects" element={<ProjectPage />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
+                <Route path="/team/:userId" element={<TeamMemberPage />} />
               </Route>
               <Route element={<RoleRoute requiredRole="employee" />}>
                 <Route path="/my-board" element={<MyBoard />} />
