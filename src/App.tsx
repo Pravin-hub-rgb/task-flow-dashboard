@@ -9,6 +9,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import ProjectPage from "./features/projects/ProjectsPage.tsx";
 import ProjectDetail from "./features/projects/ProjectDetail.tsx";
 import TaskDetails from "./features/tasks/TaskDetails.tsx";
+import TeamManagementPage from "./features/users/TeamManagementPage.tsx";
 
 const LoginPage = lazy(() => import("./features/auth/LoginPage.tsx"));
 const NotFound = lazy(() => import("./components/NotFound.tsx"));
@@ -32,6 +33,7 @@ export default function App() {
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/projects" element={<ProjectPage />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
+                <Route path="/team" element={<TeamManagementPage />} />
                 <Route path="/team/:userId" element={<TeamMemberPage />} />
               </Route>
               <Route element={<RoleRoute requiredRole="employee" />}>
