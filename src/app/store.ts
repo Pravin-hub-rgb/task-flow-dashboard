@@ -9,17 +9,32 @@ import {
   PERSIST,
   PURGE,
   REGISTER,
+  createMigrate,
   persistReducer,
   persistStore,
 } from "redux-persist";
 import storage from "redux-persist/es/storage";
 import { projectsReducer } from "../features/projects/projectsSlice";
 import { tasksReducer } from "../features/tasks/tasksSlice";
+import { commentsReducer } from "../features/comments/commentsSlice";
 
 const persistConfig = {
   key: "root",
-  version: 3,
+  version: 4,
   storage,
+  migrate: createMigrate(
+    {
+      4: (state) => {
+        if (!state) return state;
+        const { comments: _stale, ...rest } = state as typeof state & {
+          comments?: unknown;
+        };
+        void _stale;
+        return rest;
+      },
+    },
+    { debug: false },
+  ),
 };
 
 const rootReducer = combineReducers({
@@ -27,7 +42,8 @@ const rootReducer = combineReducers({
   auth: authReducer,
   projects: projectsReducer,
   tasks: tasksReducer,
-  activity: activityReducer
+  activity: activityReducer,
+  comments: commentsReducer
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

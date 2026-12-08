@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectTaskById } from "./tasksSlice";
 import { selectUserById, selectAllUsers } from "../users/usersSlice";
 import EmptyState from "../../components/EmptyState";
-import { getDeadlineStyle } from "../../utility/dateUtilities";
+import { getDeadlineStyle, formatDateTime } from "../../utility/dateUtilities";
 import { selectActivityByTaskId } from "../activity/activitySlice";
 import { useModal } from "../../hooks/useModal";
 import Modal from "../../components/Modal";
@@ -13,6 +13,8 @@ import { selectCurrentUser } from "../auth/authSlice";
 import { canSeeTask } from "../../utility/permissions";
 import NotAllowed from "../../components/NotAllowed";
 import { usePermissions } from "../auth/usePermissions";
+import { selectCommentsByTaskId } from "../comments/commentsSlice";
+import CommentForm from "../comments/CommentForm";
 
 export default function TaskDetails() {
   const currentUser = useAppSelector(selectCurrentUser);
@@ -23,8 +25,12 @@ export default function TaskDetails() {
   const assignee = useAppSelector((state) =>
     task?.assigneeId ? selectUserById(state, task.assigneeId) : undefined,
   );
+
   const activities = useAppSelector((state) =>
     selectActivityByTaskId(state, id ?? ""),
+  );
+  const comments = useAppSelector((state) =>
+    selectCommentsByTaskId(state, id ?? ""),
   );
   const dispatch = useAppDispatch();
   const users = useAppSelector(selectAllUsers);
@@ -148,6 +154,54 @@ export default function TaskDetails() {
           </div>
         </div>
         <section className="mt-6">
+          <h2 className="text-lg font-semibold mb-3">Comments</h2>
+          <CommentForm taskId={task.id} />
+          {comments.length === 0 ? (
+            <p className="text-sm text-slate-400">No comments yet</p>
+          ) : (
+            <ul className="space-y-2">
+              {comments.map((comment) => {
+                const author = users.find((u) => u.id === comment.createdBy);
+                const initial = (author?.name ?? "?").charAt(0).toUpperCase();
+                return (
+                  <li
+                    key={comment.id}
+                    className="rounded-md border bg-white p-3 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700"
+                        >
+                          {initial}
+                        </span>
+                        <span className="text-sm font-medium text-slate-800">
+                          {author ? author.name : comment.createdBy}
+                        </span>
+                      </span>
+                      {(() => {
+                        const formatted = formatDateTime(comment.createdAt);
+                        return formatted ? (
+                          <time
+                            className="text-xs text-slate-400"
+                            dateTime={comment.createdAt}
+                          >
+                            {formatted}
+                          </time>
+                        ) : null;
+                      })()}
+                    </div>
+                    <p className="mt-2 text-sm text-slate-700">
+                      {comment.text}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <section className="mt-6">
           <h2 className="text-lg font-semibold mb-3">History</h2>
           {activities.length === 0 ? (
             <p className="text-sm text-slate-400">No history yet</p>
@@ -164,21 +218,17 @@ export default function TaskDetails() {
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-600">
                         {activity.type.replace("_", " ")}
                       </span>
-                      <time
-                        className="text-xs text-slate-400"
-                        dateTime={activity.createdAt}
-                      >
-                        {new Date(activity.createdAt).toLocaleString(
-                          undefined,
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          },
-                        )}
-                      </time>
+                      {(() => {
+                        const formatted = formatDateTime(activity.createdAt);
+                        return formatted ? (
+                          <time
+                            className="text-xs text-slate-400"
+                            dateTime={activity.createdAt}
+                          >
+                            {formatted}
+                          </time>
+                        ) : null;
+                      })()}
                     </div>
                     <p className="mt-1 text-sm text-slate-800">
                       {activity.detail}

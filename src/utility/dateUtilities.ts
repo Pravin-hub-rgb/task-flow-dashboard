@@ -11,3 +11,15 @@ export const getDeadlineStyle = (deadline: string) => {
   }
   return "text-gray-600 bg-gray-100 border-gray-200"; // Normal
 };
+
+export const formatDateTime = (value: string): string | null => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
