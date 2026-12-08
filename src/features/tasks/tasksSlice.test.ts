@@ -6,6 +6,7 @@ import {
   selectTaskByAssignee,
   selectProjectProgress,
   selectTasksOverdue,
+  selectFilteredTasks,
 } from "./tasksSlice";
 import type { Task } from "./types";
 import type { RootState } from "../../app/store";
@@ -112,5 +113,81 @@ describe("selectTaskByAssignee", () => {
       makeTask({ id: "a", assigneeId: "u2" }),
     ]);
     expect(selectTaskByAssignee(store.getState(), "u9")).toEqual([]);
+  });
+});
+
+describe("selectFilteredTasks", () => {
+  const filters = { search: "", priority: "" as const, assigneeId: "" };
+
+  it("combines text search, priority and assignee", () => {
+    const store = storeWith([
+      makeTask({
+        id: "a",
+        title: "Hero section",
+        priority: "high",
+        assigneeId: "u2",
+      }),
+      makeTask({
+        id: "b",
+        title: "Hero banner",
+        priority: "low",
+        assigneeId: "u2",
+      }),
+      makeTask({
+        id: "c",
+        title: "Hero footer",
+        priority: "high",
+        assigneeId: "u3",
+      }),
+    ]);
+
+    const result = selectFilteredTasks(store.getState(), {
+      ...filters,
+      search: "hero",
+      priority: "high",
+      assigneeId: "u2",
+    });
+    expect(result.map((t) => t.id)).toEqual(["a"]);
+  });
+
+  it("matches text in the description too", () => {
+    const store = storeWith([
+      makeTask({ id: "a", title: "Footer", description: "hero links" }),
+      makeTask({ id: "b", title: "Login", description: "sign in form" }),
+    ]);
+
+    const result = selectFilteredTasks(store.getState(), {
+      ...filters,
+      search: "hero",
+    });
+    expect(result.map((t) => t.id)).toEqual(["a"]);
+  });
+
+  it("scopes to a project and returns everything when filters are empty", () => {
+    const store = storeWith([
+      makeTask({ id: "a", projectId: "p1" }),
+      makeTask({ id: "b", projectId: "p2" }),
+      makeTask({ id: "c", projectId: "p1" }),
+    ]);
+
+    expect(
+      selectFilteredTasks(store.getState(), filters).map((t) => t.id),
+    ).toEqual(["a", "b", "c"]);
+    expect(
+      selectFilteredTasks(store.getState(), {
+        ...filters,
+        projectId: "p1",
+      }).map((t) => t.id),
+    ).toEqual(["a", "c"]);
+  });
+
+  it("returns an empty list when nothing matches", () => {
+    const store = storeWith([makeTask({ id: "a", title: "Hero" })]);
+
+    const result = selectFilteredTasks(store.getState(), {
+      ...filters,
+      search: "zzz",
+    });
+    expect(result).toEqual([]);
   });
 });

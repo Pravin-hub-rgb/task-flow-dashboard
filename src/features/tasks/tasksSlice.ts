@@ -4,7 +4,7 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type { Task } from "./types";
+import type { Task, TaskFilter } from "./types";
 import { seedTasks } from "./seedTasks";
 import type { RootState } from "../../app/store";
 
@@ -93,3 +93,29 @@ export const selectTasksOverdue = createSelector([selectAllTasks], (tasks) => {
   );
   return overdueTasksObj;
 });
+
+export const selectFilteredTasks = createSelector(
+  [
+    selectAllTasks,
+    (_state: RootState, filters: TaskFilter) => filters.search,
+    (_state: RootState, filters: TaskFilter) => filters.priority,
+    (_state: RootState, filters: TaskFilter) => filters.assigneeId,
+    (_state: RootState, filters: TaskFilter) => filters.projectId,
+  ],
+  (tasks, search, priority, assigneeId, projectId) => {
+    const query = search.trim().toLowerCase();
+    return tasks.filter((task) => {
+      if (projectId && task.projectId !== projectId) return false;
+      if (assigneeId && task.assigneeId !== assigneeId) return false;
+      if (priority && task.priority !== priority) return false;
+      if (
+        query &&
+        !task.title.toLowerCase().includes(query) &&
+        !task.description.toLowerCase().includes(query)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  },
+);

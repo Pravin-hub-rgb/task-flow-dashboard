@@ -1,11 +1,13 @@
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { selectCurrentUser } from "../auth/authSlice";
-import { selectTaskByAssignee, selectTasksOverdue } from "./tasksSlice";
+import { selectFilteredTasks, selectTasksOverdue } from "./tasksSlice";
 import { moveTaskThunk } from "./moveTaskThunk";
 import { selectAllProjects } from "../projects/projectsSlice";
 import { selectAllUsers } from "../users/usersSlice";
 import { canMoveTask } from "../../utility/permissions";
-import type { Status } from "./types";
+import type { Status, TaskFilter } from "./types";
+import EmptyState from "../../components/EmptyState";
+import TaskFilterBar from "./TaskFilterBar";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   DndContext,
@@ -59,8 +61,19 @@ function Column({
 export default function MyBoard() {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector(selectCurrentUser);
-  const tasks = useAppSelector((state) =>
-    selectTaskByAssignee(state, currentUser?.id || ""),
+  const [filterValues, setFilterValues] = useState<TaskFilter>({
+    search: "",
+    priority: "",
+    assigneeId: "",
+  });
+  const filteredTasks = useAppSelector((state) =>
+    currentUser
+      ? selectFilteredTasks(state, {
+          search: filterValues.search,
+          priority: filterValues.priority,
+          assigneeId: currentUser.id,
+        })
+      : [],
   );
   const overDueTasks = useAppSelector(selectTasksOverdue);
   const projects = useAppSelector(selectAllProjects);
@@ -103,7 +116,7 @@ export default function MyBoard() {
   };
 
   const activeTask = activeId
-    ? tasks.find((t) => t.id === activeId)
+    ? filteredTasks.find((t) => t.id === activeId)
     : undefined;
 
   return (
@@ -114,7 +127,17 @@ export default function MyBoard() {
           {moveError}
         </p>
       )}
-      <div className="overflow-x-auto">
+      <div className="mb-4">
+        <TaskFilterBar
+          filterValues={filterValues}
+          setFilterValues={setFilterValues}
+          showAssignee={false}
+        />
+      </div>
+      {filteredTasks.length === 0 ? (
+        <EmptyState message="No tasks found" />
+      ) : (
+        <div className="overflow-x-auto">
         <DndContext
           sensors={sensors}
           collisionDetection={pointerWithin}
@@ -126,7 +149,7 @@ export default function MyBoard() {
         >
           <div className="flex gap-4 min-w-[800px]">
             {columns.map(({ key, label }) => {
-              const list = tasks.filter((t) => t.status === key);
+              const list = filteredTasks.filter((t) => t.status === key);
               return (
                 <Column key={key} status={key} label={label} count={list.length}>
                   {list.length === 0 ? (
@@ -176,7 +199,8 @@ export default function MyBoard() {
             ) : null}
           </DragOverlay>
         </DndContext>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -228,3 +228,61 @@ describe("MyBoard drag and drop", () => {
     expect(await screen.findByText("Task Details")).toBeInTheDocument();
   });
 });
+
+describe("MyBoard filters", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("filters by search text and shows the empty message", async () => {
+    renderBoard([
+      makeTask({ id: "t1", title: "Hero section", assigneeId: "u2" }),
+      makeTask({ id: "t2", title: "Login page", assigneeId: "u2" }),
+    ]);
+
+    expect(screen.getByTestId("task-card-t1")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/search/i), {
+      target: { value: "hero" },
+    });
+    expect(screen.getByTestId("task-card-t1")).toBeInTheDocument();
+    expect(screen.queryByTestId("task-card-t2")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/search/i), {
+      target: { value: "zzz" },
+    });
+    expect(await screen.findByText("No tasks found")).toBeInTheDocument();
+    expect(screen.queryByTestId("task-card-t1")).not.toBeInTheDocument();
+  });
+
+  it("filters by priority and has no assignee control for employees", () => {
+    renderBoard([
+      makeTask({ id: "t1", title: "Urgent", priority: "high", assigneeId: "u2" }),
+      makeTask({ id: "t2", title: "Calm", priority: "low", assigneeId: "u2" }),
+    ]);
+
+    expect(screen.queryByLabelText(/assignee/i)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/priority/i), {
+      target: { value: "high" },
+    });
+    expect(screen.getByTestId("task-card-t1")).toBeInTheDocument();
+    expect(screen.queryByTestId("task-card-t2")).not.toBeInTheDocument();
+  });
+
+  it("clear filters restores every card", () => {
+    renderBoard([
+      makeTask({ id: "t1", title: "Hero section", assigneeId: "u2" }),
+      makeTask({ id: "t2", title: "Login page", assigneeId: "u2" }),
+    ]);
+
+    fireEvent.change(screen.getByLabelText(/search/i), {
+      target: { value: "hero" },
+    });
+    expect(screen.queryByTestId("task-card-t2")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByTestId("task-card-t2")).toBeInTheDocument();
+  });
+});

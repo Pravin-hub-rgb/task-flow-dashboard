@@ -14,3 +14,10 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface TaskFilter {
+  search: string;
+  priority: Priority | "";
+  assigneeId: string;
+  projectId?: string;
+}

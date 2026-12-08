@@ -9,17 +9,18 @@ import { useModal } from "../../hooks/useModal";
 import Modal from "../../components/Modal";
 import ProjectForm from "./ProjectForm";
 import {
+  selectFilteredTasks,
   selectProjectProgress,
-  selectTaskByProject,
   selectTasksOverdue,
 } from "../tasks/tasksSlice";
 import { selectAllUsers } from "../users/usersSlice";
-import type { Status, Task } from "../tasks/types";
+import type { Status, Task, TaskFilter } from "../tasks/types";
 import TasksForm from "../tasks/TasksForm";
 import { selectCurrentUser } from "../auth/authSlice";
 import { canMoveTask } from "../../utility/permissions";
 import { moveTaskThunk } from "../tasks/moveTaskThunk";
 import { MoreHorizontal } from "lucide-react";
+import TaskFilterBar from "../tasks/TaskFilterBar";
 
 export default function ProjectDetail() {
   const navigate = useNavigate();
@@ -33,9 +34,16 @@ export default function ProjectDetail() {
   const { done: doneProjects, total: totalProjects } = useAppSelector((state) =>
     selectProjectProgress(state, id || ""),
   );
-  const tasks = useAppSelector((state) => selectTaskByProject(state, id || ""));
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
+  const [filterValues, setFilterValues] = useState<TaskFilter>({
+    search: "",
+    priority: "",
+    assigneeId: "",
+  });
+  const filteredTasks = useAppSelector((state) =>
+    selectFilteredTasks(state, { ...filterValues, projectId: id || "" }),
+  );
 
   const handleMove = async (taskId: string, targetStatus: Status) => {
     setMoveError(null);
@@ -46,7 +54,6 @@ export default function ProjectDetail() {
       setMoveError(typeof err === "string" ? err : "Move not allowed.");
     }
   };
-
   useEffect(() => {
     if (!openMenuId) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -68,7 +75,7 @@ export default function ProjectDetail() {
     deadline: project?.deadline || "",
   };
 
-  const grouped = tasks.reduce(
+  const grouped = filteredTasks.reduce(
     (acc, t) => {
       (acc[t.status] ??= []).push(t);
       return acc;
@@ -82,6 +89,7 @@ export default function ProjectDetail() {
     { key: "in_review", label: "In Review" },
     { key: "done", label: "Done" },
   ];
+
 
   return (
     <>
@@ -194,7 +202,16 @@ export default function ProjectDetail() {
             Add Tasks
           </button>
         </div>
-        <div className="mt-1 pt-4">
+        <TaskFilterBar
+          filterValues={filterValues}
+          setFilterValues={setFilterValues}
+        />
+        {filteredTasks.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState message="No tasks found" />
+          </div>
+        ) : (
+          <div className="mt-1 pt-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {allStatus.map(({ key, label }) => {
               const list = grouped[key] ?? [];
@@ -217,8 +234,7 @@ export default function ProjectDetail() {
                           : undefined;
                         const allowed = allStatus.filter(
                           (c) =>
-                            currentUser &&
-                            canMoveTask(currentUser, t, c.key),
+                            currentUser && canMoveTask(currentUser, t, c.key),
                         );
                         const isMenuOpen = openMenuId === t.id;
                         return (
@@ -312,6 +328,7 @@ export default function ProjectDetail() {
             })}
           </div>
         </div>
+        )}
       </main>
     </>
   );
