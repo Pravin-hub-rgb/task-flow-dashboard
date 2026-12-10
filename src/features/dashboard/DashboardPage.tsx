@@ -55,17 +55,16 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
+    <div className="max-w-2xl mx-auto space-y-6">
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mt-2">
         {summaryMeta.map(({ key, label, accent }) => (
           <div
             key={key}
             className={`rounded-lg border-l-4 ${accent} border border-slate-200 bg-white p-4 shadow-sm`}
           >
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-1 text-3xl font-bold text-slate-900">
+            <p className="mt-1 text-3xl font-semibold text-slate-900">
               {metrics[key]}
             </p>
           </div>
@@ -125,7 +124,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span
-                      className={`rounded border px-2 py-0.5 text-xs ${getDeadlineStyle(p.deadline)}`}
+                      className={`rounded-full border px-2 py-0.5 text-xs ${getDeadlineStyle(p.deadline)}`}
                     >
                       {p.deadline}
                     </span>
@@ -164,7 +163,7 @@ export default function DashboardPage() {
                     {person.name}
                   </span>
                   <span
-                    className={`ml-3 shrink-0 rounded px-2 py-0.5 text-xs font-medium ${
+                    className={`ml-3 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                       person.openCount > 0
                         ? "bg-blue-100 text-blue-700"
                         : "bg-slate-100 text-slate-500"
@@ -196,7 +195,7 @@ export default function DashboardPage() {
                   <span className="truncate font-medium text-slate-900">
                     {task.title}
                   </span>
-                  <span className="ml-3 shrink-0 rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                  <span className="ml-3 shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                     {task.dueDate}
                   </span>
                 </Link>

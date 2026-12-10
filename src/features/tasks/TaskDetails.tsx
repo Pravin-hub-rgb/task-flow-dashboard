@@ -74,7 +74,7 @@ export default function TaskDetails() {
                   onClick={() => {
                     closeModal();
                   }}
-                  className="border px-4 rounded"
+                  className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium transition hover:bg-slate-50"
                 >
                   No
                 </button>
@@ -84,7 +84,7 @@ export default function TaskDetails() {
                     closeModal();
                     navigate("/projects");
                   }}
-                  className="text-red-500 border px-4 rounded"
+                  className="cursor-pointer rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50"
                 >
                   Yes
                 </button>
@@ -95,17 +95,17 @@ export default function TaskDetails() {
       )}
       <main className="p-8 max-w-4xl mx-auto">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold mb-4">{task.title}</h1>
+          <h1 className="text-3xl font-semibold mb-4">{task.title}</h1>
           {isAdmin && (
             <div className="flex gap-2">
               <button
-                className="border rounded px-2 cursor-pointer h-[30px]"
+                className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                 onClick={() => openModal("editTaskForm")}
               >
                 Edit Task
               </button>
               <button
-                className="border rounded px-2 cursor-pointer h-[30px] text-red-500"
+                className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition hover:bg-red-50"
                 onClick={() => openModal("deleteTask")}
               >
                 Delete
@@ -130,7 +130,7 @@ export default function TaskDetails() {
             <div>
               <h2 className="text-sm font-semibold text-slate-500">Priority</h2>
               <span
-                className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${
                   task.priority === "high"
                     ? "bg-red-100 text-red-700"
                     : task.priority === "medium"
@@ -172,7 +172,7 @@ export default function TaskDetails() {
                       <span className="flex items-center gap-2">
                         <span
                           aria-hidden="true"
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700"
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-medium text-blue-700"
                         >
                           {initial}
                         </span>
@@ -215,7 +215,7 @@ export default function TaskDetails() {
                     className="rounded-md border bg-white p-3 shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-600">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                         {activity.type.replace("_", " ")}
                       </span>
                       {(() => {

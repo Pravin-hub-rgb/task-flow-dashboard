@@ -3,15 +3,18 @@ import { usePermissions } from "../features/auth/usePermissions";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { logout, selectCurrentUser } from "../features/auth/authSlice";
 import { useState } from "react";
+import { selectDarkMode, toggleTheme } from "../features/theme/themeSlice";
+import { Moon, Sun } from "lucide-react";
 
 export default function AppShell() {
   const { isAdmin, isEmployee } = usePermissions();
   const user = useAppSelector(selectCurrentUser);
   const dispatch = useAppDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isDarkMode = useAppSelector(selectDarkMode);
   return (
     <div>
-      <header className="flex items-center justify-between bg-slate-200 p-1">
+      <header className="sticky top-0 left-0 w-full flex items-center justify-between bg-slate-200 p-1">
         <div className="flex items-center">
           <NavLink
             className={({ isActive }) =>
@@ -83,6 +86,18 @@ export default function AppShell() {
           </nav>
         </div>
         <div className="flex items-center">
+          <button
+            type="button"
+            aria-label="Toggle theme"
+            className="cursor-pointer mr-3 inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            onClick={() => dispatch(toggleTheme())}
+          >
+            {isDarkMode ? (
+              <Sun className="h-5 w-5" />
+            ) : (
+              <Moon className="h-5 w-5" />
+            )}
+          </button>
           <span className="text-slate-700">{user?.name}</span>
           {user && (
             <button

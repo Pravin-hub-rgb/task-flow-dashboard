@@ -19,7 +19,7 @@ export default function Modal({
         >
           x
         </button>
-        <h2 className="text-xl font-bold text-center">{title}</h2>
+        <h2 className="text-xl font-semibold text-center">{title}</h2>
         {children}
       </div>
     </div>

@@ -92,7 +92,7 @@ export default function ProjectForm({
       </div>
       <button
         disabled={isSubmitting}
-        className="border px-3 rounded-xl cursor-pointer bg-blue-200 hover:bg-blue-300 transition disabled:opacity-50"
+        className="rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white cursor-pointer transition hover:bg-blue-700 disabled:opacity-50"
         type="submit"
       >
         {isSubmitting ? "Submitting..." : "Submit"}

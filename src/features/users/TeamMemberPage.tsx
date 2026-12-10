@@ -42,7 +42,7 @@ export default function TeamMemberPage() {
   return (
     <main className="p-4 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">{user.name}</h1>
         <p className="text-sm text-slate-500">{user.email}</p>
         <p className="mt-2 text-sm text-slate-600">
           <span className="font-medium">{openCount}</span> open ·{" "}
@@ -76,17 +76,17 @@ export default function TeamMemberPage() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {Boolean(overdue[task.id]) && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
                         Overdue
                       </span>
                     )}
                     <span
-                      className={`rounded px-2 py-0.5 text-xs font-medium ${statusPill[task.status]}`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusPill[task.status]}`}
                     >
                       {statusLabels[task.status]}
                     </span>
                     <span
-                      className={`rounded border px-2 py-0.5 text-xs ${getDeadlineStyle(task.dueDate)}`}
+                      className={`rounded-full border px-2 py-0.5 text-xs ${getDeadlineStyle(task.dueDate)}`}
                     >
                       {task.dueDate}
                     </span>

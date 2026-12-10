@@ -16,9 +16,9 @@ function ProjectListItem({ project }: { project: Project }) {
   const percent =
     totalProjects === 0 ? 0 : Math.round((doneProjects / totalProjects) * 100);
   return (
-    <li className="border rounded">
+    <li className="border rounded-lg">
       <Link to={`/projects/${project.id}`} className="block m-2">
-        <h2 className="text-xl font-bold">{project.name}</h2>
+        <h2 className="text-xl font-semibold">{project.name}</h2>
         <p>{project.description}</p>
         <span className={`text-sm ${getDeadlineStyle(project.deadline)}`}>
           Deadline: {project.deadline}
@@ -51,7 +51,7 @@ export default function ProjectPage() {
         </Modal>
       )}
       <main className="p-8 max-w-4xl mx-auto">
-        <h1 className="text-2xl font-bold mb-4">Projects</h1>
+        <h1 className="text-2xl font-semibold mb-4">Projects</h1>
         {projects.length === 0 ? (
           <EmptyState message="No projects available" />
         ) : (
@@ -61,8 +61,11 @@ export default function ProjectPage() {
             ))}
           </ul>
         )}
-        <button onClick={() => openModal("createProjectForm")}>
-          Add Project +
+        <button
+          className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700"
+          onClick={() => openModal("createProjectForm")}
+        >
+          Add Project
         </button>
       </main>
     </>

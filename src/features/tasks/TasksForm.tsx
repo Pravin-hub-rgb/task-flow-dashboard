@@ -109,7 +109,7 @@ export default function TasksForm({
         <select
           id={"assigneeId"}
           {...register("assigneeId")}
-          className="border rounded"
+          className="border rounded-md"
         >
           <option value="">Select employee</option>
           {assignees.map((emp) => (
@@ -126,7 +126,7 @@ export default function TasksForm({
         <label htmlFor="priority">Priority : </label>
         <select
           {...register("priority")}
-          className="border rounded"
+          className="border rounded-md"
           name="priority"
           id="priority"
         >
@@ -152,7 +152,7 @@ export default function TasksForm({
           <p className="text-red-500 text-sm">{errors.dueDate.message}</p>
         ) : null}
       </div>
-      <button className="border px-3 rounded cursor-pointer" type="submit">
+      <button className="rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white cursor-pointer transition hover:bg-blue-700" type="submit">
         {isSubmitting ? "Submitting..." : "Submit"}
       </button>
     </form>

@@ -46,7 +46,7 @@ export default function TeamManagementPage() {
 
   return (
     <main className="space-y-6 p-4 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-slate-900">Team</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">Team</h1>
 
       <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="mb-3 font-semibold text-slate-800">Add member</h2>
@@ -66,7 +66,7 @@ export default function TeamManagementPage() {
               id="member-name"
               type="text"
               autoComplete="off"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-md border p-2"
               {...register("name")}
             />
             {errors.name && (
@@ -87,7 +87,7 @@ export default function TeamManagementPage() {
               id="member-email"
               type="email"
               autoComplete="off"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-md border p-2"
               {...register("email")}
             />
             {errors.email && (
@@ -108,7 +108,7 @@ export default function TeamManagementPage() {
               id="member-password"
               type="password"
               autoComplete="new-password"
-              className="mt-1 w-full rounded border p-2"
+              className="mt-1 w-full rounded-md border p-2"
               {...register("password")}
             />
             {errors.password && (
@@ -132,7 +132,7 @@ export default function TeamManagementPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
             {isSubmitting ? "Adding..." : "Add member"}
           </button>
@@ -164,7 +164,7 @@ export default function TeamManagementPage() {
                   </p>
                 </div>
                 <span
-                  className={`rounded px-2 py-0.5 text-xs font-medium ${
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                     emp.active
                       ? "bg-emerald-100 text-emerald-700"
                       : "bg-red-100 text-red-700"
@@ -177,7 +177,7 @@ export default function TeamManagementPage() {
                   onClick={() =>
                     dispatch(setUserActive({ id: emp.id, active: !emp.active }))
                   }
-                  className={`rounded border px-3 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                     emp.active
                       ? "border-red-300 text-red-700 hover:bg-red-50"
                       : "border-emerald-300 text-emerald-700 hover:bg-emerald-50"

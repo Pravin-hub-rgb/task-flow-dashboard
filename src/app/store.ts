@@ -17,6 +17,7 @@ import storage from "redux-persist/es/storage";
 import { projectsReducer } from "../features/projects/projectsSlice";
 import { tasksReducer } from "../features/tasks/tasksSlice";
 import { commentsReducer } from "../features/comments/commentsSlice";
+import { themeReducer } from "../features/theme/themeSlice";
 
 const persistConfig = {
   key: "root",
@@ -43,7 +44,8 @@ const rootReducer = combineReducers({
   projects: projectsReducer,
   tasks: tasksReducer,
   activity: activityReducer,
-  comments: commentsReducer
+  comments: commentsReducer,
+  theme: themeReducer
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

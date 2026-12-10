@@ -5,6 +5,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import authReducer, { setCurrentUser } from "../features/auth/authSlice";
 import usersReducer from "../features/users/usersSlice";
+import { themeReducer } from "../features/theme/themeSlice";
 import ProtectedRoute from "../features/auth/ProtectedRoute";
 import AppShell from "./AppShell";
 
@@ -13,6 +14,7 @@ function createTestStore(userId: string) {
     reducer: {
       auth: authReducer,
       users: usersReducer,
+      theme: themeReducer,
     },
   });
   store.dispatch(setCurrentUser(userId));

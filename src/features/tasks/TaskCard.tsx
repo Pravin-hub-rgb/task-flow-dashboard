@@ -49,7 +49,7 @@ export default function TaskCard({
         )}
         <div className="mt-2 flex items-center justify-between gap-2">
           <span
-            className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+            className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${
               task.priority === "high"
                 ? "bg-red-100 text-red-700"
                 : task.priority === "medium"
@@ -70,7 +70,7 @@ export default function TaskCard({
 
       <div className="absolute top-2 right-2 flex items-center gap-2">
         {isOverdue && (
-          <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
             Overdue
           </span>
         )}
@@ -80,7 +80,7 @@ export default function TaskCard({
             aria-label="Move to"
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
-            className="cursor-pointer rounded border border-gray-300 p-1 hover:bg-slate-100"
+            className="cursor-pointer rounded-md border border-slate-300 p-1 hover:bg-slate-100"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setOpenMenuId(isMenuOpen ? null : task.id)}
           >

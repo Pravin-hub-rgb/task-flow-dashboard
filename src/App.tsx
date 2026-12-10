@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import ProtectedRoute from "./features/auth/ProtectedRoute.tsx";
 import RoleRoute from "./features/auth/RoleRoute.tsx";
 import RoleRedirect from "./features/auth/RoleRedirect.tsx";
@@ -10,6 +10,8 @@ import ProjectPage from "./features/projects/ProjectsPage.tsx";
 import ProjectDetail from "./features/projects/ProjectDetail.tsx";
 import TaskDetails from "./features/tasks/TaskDetails.tsx";
 import TeamManagementPage from "./features/users/TeamManagementPage.tsx";
+import { useAppSelector } from "./app/hooks.ts";
+import { selectDarkMode } from "./features/theme/themeSlice.ts";
 
 const LoginPage = lazy(() => import("./features/auth/LoginPage.tsx"));
 const NotFound = lazy(() => import("./components/NotFound.tsx"));
@@ -22,6 +24,11 @@ const TeamMemberPage = lazy(
 );
 
 export default function App() {
+  const isDarkMode = useAppSelector(selectDarkMode);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
+  }, [isDarkMode]);
+
   return (
     <Suspense fallback={<Spinner />}>
       <ErrorBoundary>

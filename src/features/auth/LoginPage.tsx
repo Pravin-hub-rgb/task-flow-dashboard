@@ -53,7 +53,7 @@ export default function LoginPage() {
             id="email"
             type="email"
             autoComplete="username"
-            className="mt-1 w-full rounded border p-2"
+            className="mt-1 w-full rounded-md border p-2"
             {...register("email")}
           />
           {errors.email && (
@@ -69,7 +69,7 @@ export default function LoginPage() {
             id="password"
             type="password"
             autoComplete="current-password"
-            className="mt-1 w-full rounded border p-2"
+            className="mt-1 w-full rounded-md border p-2"
             {...register("password")}
           />
           {errors.password && (
@@ -88,7 +88,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50"
+          className="w-full rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
         >
           {isSubmitting ? "Logging in..." : "Log in"}
         </button>
