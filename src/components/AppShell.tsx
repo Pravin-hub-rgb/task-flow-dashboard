@@ -14,8 +14,8 @@ export default function AppShell() {
   const isDarkMode = useAppSelector(selectDarkMode);
   return (
     <div>
-      <header className="sticky top-0 left-0 w-full flex items-center justify-between bg-slate-200 p-1">
-        <div className="flex items-center">
+      <header className="sticky top-0 left-0 z-50 w-full flex items-center justify-between bg-slate-200 p-1">
+        <div className="flex gap-2 items-center">
           <NavLink
             className={({ isActive }) =>
               `px-3 py-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
@@ -101,7 +101,7 @@ export default function AppShell() {
           <span className="text-slate-700">{user?.name}</span>
           {user && (
             <button
-              className="hidden md:block ml-4 px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="hidden md:block ml-4 cursor-pointer px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               onClick={() => dispatch(logout())}
             >
               Logout
@@ -208,7 +208,7 @@ export default function AppShell() {
           )}
           {user && (
             <button
-              className="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="cursor-pointer px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               onClick={() => {
                 setMenuOpen(false);
                 dispatch(logout());

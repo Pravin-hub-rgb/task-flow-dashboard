@@ -85,6 +85,7 @@ export default function DashboardPage() {
               <Tooltip />
               <Bar
                 dataKey="count"
+                barSize={40}
                 radius={[4, 4, 0, 0]}
                 shape={(props) => (
                   <rect

@@ -42,14 +42,24 @@ h1 {
 .dark .bg-slate-50 {
   background-color: #020617;
 }
-.dark .bg-slate-100 {
+.dark .bg-slate-100,
+.dark .bg-slate-300,
+.dark .bg-gray-100 {
   background-color: #334155;
 }
 .dark .bg-slate-200 {
   background-color: #0f172a;
 }
+.dark header.bg-slate-200 {
+  background-color: #1e293b;
+}
 .dark .bg-slate-900 {
   background-color: #1e293b;
+}
+/* Nav active chip must contrast the dark header (#1e293b) and mobile menu (#020617) */
+.dark header .bg-slate-900,
+.dark nav .bg-slate-900 {
+  background-color: #2563eb;
 }
 
 /* ---------- text ---------- */
@@ -61,9 +71,17 @@ h1 {
   color: #cbd5e1;
 }
 .dark .text-slate-600,
-.dark .text-slate-500,
-.dark .text-gray-600 {
+.dark .text-slate-500 {
   color: #94a3b8;
+}
+.dark .text-gray-600 {
+  color: #cbd5e1;
+}
+
+/* Form controls: recessed bg + clear border so fields read as fields */
+.dark :is(input, select, textarea).border {
+  background-color: #0f172a;
+  border-color: #64748b;
 }
 
 /* ---------- borders & dividers ---------- */
@@ -73,9 +91,16 @@ h1 {
 }
 .dark .border-slate-200,
 .dark .border-slate-300,
+.dark .border-gray-200,
 .dark .border-gray-300,
 .dark .border-gray-500 {
   border-color: #334155;
+}
+.dark .border-red-200 {
+  border-color: #7f1d1d;
+}
+.dark .border-amber-200 {
+  border-color: #78350f;
 }
 .dark .divide-slate-100 > * {
   border-color: #334155;
@@ -142,4 +167,21 @@ h1 {
 }
 .dark .hover\:bg-blue-300:hover {
   background-color: #1d4ed8;
+}
+
+/* ---------- Recharts ---------- */
+.dark .recharts-text {
+  fill: #cbd5e1 !important;
+}
+.dark .recharts-cartesian-axis-line,
+.dark .recharts-cartesian-axis-tick-line {
+  stroke: #94a3b8 !important;
+}
+.dark .recharts-default-tooltip {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+.dark .recharts-tooltip-label,
+.dark .recharts-tooltip-item {
+  color: #f1f5f9;
 }

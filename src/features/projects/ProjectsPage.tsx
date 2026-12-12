@@ -16,7 +16,7 @@ function ProjectListItem({ project }: { project: Project }) {
   const percent =
     totalProjects === 0 ? 0 : Math.round((doneProjects / totalProjects) * 100);
   return (
-    <li className="border rounded-lg">
+    <li className="cursor-pointer rounded-lg border transition hover:bg-slate-50">
       <Link to={`/projects/${project.id}`} className="block m-2">
         <h2 className="text-xl font-semibold">{project.name}</h2>
         <p>{project.description}</p>
@@ -62,7 +62,7 @@ export default function ProjectPage() {
           </ul>
         )}
         <button
-          className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700"
+          className="mt-6 cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700"
           onClick={() => openModal("createProjectForm")}
         >
           Add Project

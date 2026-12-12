@@ -66,7 +66,8 @@ export default function TeamManagementPage() {
               id="member-name"
               type="text"
               autoComplete="off"
-              className="mt-1 w-full rounded-md border p-2"
+              className="mt-1 w-full rounded-md border p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Full name"
               {...register("name")}
             />
             {errors.name && (
@@ -87,7 +88,8 @@ export default function TeamManagementPage() {
               id="member-email"
               type="email"
               autoComplete="off"
-              className="mt-1 w-full rounded-md border p-2"
+              className="mt-1 w-full rounded-md border p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="name@company.com"
               {...register("email")}
             />
             {errors.email && (
@@ -108,7 +110,8 @@ export default function TeamManagementPage() {
               id="member-password"
               type="password"
               autoComplete="new-password"
-              className="mt-1 w-full rounded-md border p-2"
+              className="mt-1 w-full rounded-md border p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="At least 4 characters"
               {...register("password")}
             />
             {errors.password && (
@@ -132,7 +135,7 @@ export default function TeamManagementPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 min-h-11 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
             {isSubmitting ? "Adding..." : "Add member"}
           </button>

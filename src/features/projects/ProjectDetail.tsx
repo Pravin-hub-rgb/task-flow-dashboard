@@ -156,13 +156,13 @@ export default function ProjectDetail() {
           <h1 className="text-3xl font-semibold mb-2">{project.name}</h1>
           <div className="flex gap-4">
             <button
-              className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
               onClick={() => openModal("editProjectForm")}
             >
               Edit
             </button>
             <button
-              className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition hover:bg-red-50"
+              className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-red-500 transition hover:bg-red-50"
               onClick={() => openModal("deleteProject")}
             >
               Delete
@@ -170,7 +170,7 @@ export default function ProjectDetail() {
           </div>
         </div>
         <p className="text-gray-600 mb-4">{project.description}</p>
-        <div className="mb-4 h-2 w-full rounded-full bg-slate-200">
+        <div className="mb-4 h-2 w-full rounded-full bg-slate-300">
           <div
             className="h-2 rounded-full bg-blue-600"
             style={{
@@ -194,10 +194,10 @@ export default function ProjectDetail() {
             Deadline: {project.deadline}
           </span>
         </div>
-        <div className="border-t pt-4 flex justify-end">
+        <div className="mt-4 flex justify-end border-t pt-4">
           <button
             onClick={() => openModal("createTaskForm")}
-            className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700"
           >
             Add Tasks
           </button>
@@ -308,7 +308,7 @@ export default function ProjectDetail() {
                                     key={c.key}
                                     type="button"
                                     role="menuitem"
-                                    className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                                    className="block w-full cursor-pointer px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
                                     onClick={() => {
                                       void handleMove(t.id, c.key);
                                     }}

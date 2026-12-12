@@ -99,13 +99,13 @@ export default function TaskDetails() {
           {isAdmin && (
             <div className="flex gap-2">
               <button
-                className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                 onClick={() => openModal("editTaskForm")}
               >
                 Edit Task
               </button>
               <button
-                className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-500 transition hover:bg-red-50"
+                className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-red-500 transition hover:bg-red-50"
                 onClick={() => openModal("deleteTask")}
               >
                 Delete

@@ -59,7 +59,7 @@ export default function TaskCard({
           >
             {task.priority}
           </span>
-          <span className={`text-xs ${getDeadlineStyle(task.dueDate)}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs ${getDeadlineStyle(task.dueDate)}`}>
             {task.dueDate}
           </span>
         </div>
@@ -100,7 +100,7 @@ export default function TaskCard({
               key={c.key}
               type="button"
               role="menuitem"
-              className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+              className="block w-full cursor-pointer px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
               onClick={() => {
                 void handleMove(task.id, c.key);
               }}
