@@ -146,14 +146,14 @@ export default function ProjectDetail() {
           )}
         </Modal>
       )}
-      <main className="p-8 max-w-4xl mx-auto">
+      <main className="mx-auto max-w-4xl p-4 md:p-8">
         {moveError && (
           <p role="alert" className="mb-3 text-sm text-red-600">
             {moveError}
           </p>
         )}
-        <div className="flex justify-between px-4">
-          <h1 className="text-3xl font-semibold mb-2">{project.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{project.name}</h1>
           <div className="flex gap-4">
             <button
               className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
@@ -189,12 +189,10 @@ export default function ProjectDetail() {
             : Math.round((doneProjects / totalProjects) * 100)}
           % ({doneProjects} of {totalProjects} done)
         </p>
-        <div className="border-t pt-4">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
           <span className={`text-sm ${getDeadlineStyle(project.deadline)}`}>
             Deadline: {project.deadline}
           </span>
-        </div>
-        <div className="mt-4 flex justify-end border-t pt-4">
           <button
             onClick={() => openModal("createTaskForm")}
             className="cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700"

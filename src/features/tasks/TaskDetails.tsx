@@ -93,9 +93,9 @@ export default function TaskDetails() {
           )}
         </Modal>
       )}
-      <main className="p-8 max-w-4xl mx-auto">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-semibold mb-4">{task.title}</h1>
+      <main className="mx-auto max-w-4xl p-4 md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{task.title}</h1>
           {isAdmin && (
             <div className="flex gap-2">
               <button

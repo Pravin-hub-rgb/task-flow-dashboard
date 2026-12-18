@@ -45,7 +45,7 @@ export default function TeamManagementPage() {
   };
 
   return (
-    <main className="space-y-6 p-4 max-w-4xl mx-auto">
+    <main className="mx-auto max-w-4xl space-y-6 p-4 md:p-8">
       <h1 className="text-2xl font-semibold text-slate-900">Team</h1>
 
       <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">

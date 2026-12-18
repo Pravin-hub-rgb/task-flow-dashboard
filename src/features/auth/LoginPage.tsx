@@ -41,8 +41,8 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center border justify-center">
-      <div className="max-w-sm md:max-w-2xl p-6 w-full border rounded-2xl">
+    <main className="flex min-h-screen items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-2xl border p-6 md:max-w-2xl">
         <h1 className="mb-4 text-2xl font-semibold text-center">Log in</h1>
 
         <form
@@ -100,12 +100,20 @@ export default function LoginPage() {
             {isSubmitting ? "Logging in..." : "Log in"}
           </button>
         </form>
-        <h2>Demo Accounts</h2>
-        {seedUsers.map((user) => (
-          <div key={user.id}>
-            Role: {user.role}, email: {user.email}, pass: {user.password}
-          </div>
-        ))}
+        <div className="mt-6 border-t pt-4">
+          <h2 className="text-sm font-semibold text-slate-600">Demo accounts</h2>
+          <ul className="mt-2 space-y-1 text-xs text-slate-500">
+            {seedUsers.map((user) => (
+              <li key={user.id} className="flex flex-wrap gap-x-2">
+                <span className="font-medium capitalize text-slate-700">
+                  {user.role}
+                </span>
+                <span>{user.email}</span>
+                <span>· pass: {user.password}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </main>
   );

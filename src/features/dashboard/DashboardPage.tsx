@@ -55,9 +55,9 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mt-2">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-8">
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {summaryMeta.map(({ key, label, accent }) => (
           <div
             key={key}

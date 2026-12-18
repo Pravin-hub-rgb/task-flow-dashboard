@@ -17,15 +17,27 @@ function ProjectListItem({ project }: { project: Project }) {
     totalProjects === 0 ? 0 : Math.round((doneProjects / totalProjects) * 100);
   return (
     <li className="cursor-pointer rounded-lg border transition hover:bg-slate-50">
-      <Link to={`/projects/${project.id}`} className="block m-2">
-        <h2 className="text-xl font-semibold">{project.name}</h2>
-        <p>{project.description}</p>
-        <span className={`text-sm ${getDeadlineStyle(project.deadline)}`}>
-          Deadline: {project.deadline}
-        </span>
-        <p className="text-sm text-blue-500">
-          Progress: {percent}% ({doneProjects} of {totalProjects} done)
-        </p>
+      <Link
+        to={`/projects/${project.id}`}
+        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">{project.name}</h2>
+          <p className="mt-0.5 text-sm text-slate-600">{project.description}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span
+            className={`rounded-full border px-2 py-0.5 text-xs ${getDeadlineStyle(project.deadline)}`}
+          >
+            {project.deadline}
+          </span>
+          <div className="text-right">
+            <p className="text-sm font-medium text-blue-500">{percent}%</p>
+            <p className="text-xs text-slate-500">
+              {doneProjects} of {totalProjects} done
+            </p>
+          </div>
+        </div>
       </Link>
     </li>
   );
@@ -50,8 +62,8 @@ export default function ProjectPage() {
           )}
         </Modal>
       )}
-      <main className="p-8 max-w-4xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-4">Projects</h1>
+      <main className="mx-auto max-w-4xl p-4 md:p-8">
+        <h1 className="mb-4 text-2xl font-semibold">Projects</h1>
         {projects.length === 0 ? (
           <EmptyState message="No projects available" />
         ) : (

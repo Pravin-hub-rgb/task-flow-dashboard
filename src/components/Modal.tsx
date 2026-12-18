@@ -10,16 +10,16 @@ export default function Modal({
   children: ReactNode;
 }) {
   return (
-    <div className="bg-black/50 fixed inset-0 z-50 flex justify-center items-center">
-      <div className="relative max-w-xl w-full bg-white rounded-lg p-4 border-2 ">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="relative w-full max-w-xl rounded-lg border border-slate-200 bg-white p-4 shadow-lg">
         <button
           onClick={handleModal}
-          className="text-xl absolute top-1 right-1 px-2 rounded-md text-red-700 cursor-pointer"
           aria-label="Close Modal"
+          className="absolute top-2 right-2 cursor-pointer rounded-md px-2 py-1 text-lg leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          x
+          ✕
         </button>
-        <h2 className="text-xl font-semibold text-center">{title}</h2>
+        <h2 className="mb-3 pr-6 text-center text-xl font-semibold">{title}</h2>
         {children}
       </div>
     </div>

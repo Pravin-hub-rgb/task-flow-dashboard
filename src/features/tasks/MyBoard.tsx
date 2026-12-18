@@ -120,8 +120,7 @@ export default function MyBoard() {
     : undefined;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-semibold mb-4">My Board</h1>
+    <div className="p-4 md:p-8">
       {moveError && (
         <p role="alert" className="mb-3 text-sm text-red-600">
           {moveError}
